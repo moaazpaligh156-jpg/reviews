@@ -39,6 +39,7 @@
   function totals() {
     var lessons = 0, questions = 0, exams = 0;
     D.subjects.forEach(function (s) {
+      if (s.soon) return;
       lessons += s.lessons.length;
       exams += s.exams.length;
       s.exams.forEach(function (e) { questions += e.questions.length; });
@@ -117,6 +118,18 @@
   function subjectCard(s) {
     var q = 0;
     s.exams.forEach(function (e) { q += e.questions.length; });
+
+    if (s.soon) {
+      return '<div class="subject-card soon">' +
+        '<div class="sc-top">' +
+        '<span class="sc-icon">' + esc(s.letter || s.name.charAt(0)) + "</span>" +
+        "<div><h3>" + esc(s.name) + '</h3><div class="sc-meta">قريباً</div></div>' +
+        "</div>" +
+        '<p class="sc-desc">' + esc(s.desc) + "</p>" +
+        '<div class="sc-cta ghost">قريباً</div>' +
+        "</div>";
+    }
+
     return '<a class="subject-card" href="#/s/' + s.id + '">' +
       '<div class="sc-top">' +
       '<span class="sc-icon">' + esc(s.letter || s.name.charAt(0)) + "</span>" +
@@ -124,26 +137,10 @@
       '<div class="sc-meta">' + ar(s.lessons.length) + " دروس · " + ar(s.exams.length) + " امتحان</div></div>" +
       "</div>" +
       '<p class="sc-desc">' + esc(s.desc) + "</p>" +
-      '<div class="sc-foot"><span class="go">ابدأ المراجعة ' + I.left + "</span>" +
+      '<div class="sc-cta"><span>افتح المادة</span>' + I.left + "</div>" +
+      '<div class="sc-foot"><span class="badge">' + ar(s.lessons.length) + " فيديو</span>" +
       '<span class="badge">' + ar(q) + " سؤال</span></div>" +
       "</a>";
-  }
-
-  function heroStack() {
-    var s = D.subjects[0];
-    if (!s) return "";
-    var items = s.lessons.map(function (l, i) {
-      return '<a class="hs-item" href="#/s/' + s.id + "/l/" + l.id + '">' +
-        '<span class="hs-n">' + ar(i + 1) + "</span>" +
-        "<span class=\"hs-tx\"><b>" + esc(l.title) + "</b><small>" + esc(l.range) + "</small></span>" +
-        '<span class="hs-play">' + I.play + "</span></a>";
-    }).join("");
-    return '<div class="hero-side"><div class="card hero-stack">' +
-      '<div class="hs-head"><span class="hs-title">' + esc(s.name) + "</span>" +
-      '<span class="badge">' + ar(s.lessons.length) + " أجزاء</span></div>" +
-      items +
-      '<a class="hs-foot" href="#/s/' + s.id + '">كل دروس المادة ' + I.left + "</a>" +
-      "</div></div>";
   }
 
   function homeView() {
@@ -152,42 +149,31 @@
     var visitors = window.Store.visits();
 
     return '<section class="hero"><div class="wrap">' +
-      '<div class="hero-inner">' +
-      "<div>" +
-      '<span class="eyebrow">' + I.book + " مراجعات الكلية · بالفيديو</span>" +
+      '<div class="hero-top">' +
+      '<span class="eyebrow">' + I.book + " منصة مراجعات وامتحانات المواد</span>" +
       "<h1>المعهد العالي للدراسات المتطورة بالهرم</h1>" +
       '<p class="hero-sub">الفرقة الرابعة — محاسبة</p>' +
-      '<p class="lede">منصة مراجعات وامتحانات المواد — شرح كل سؤال بالفيديو، وامتحان بيتصحح لوحده، ودرجتك بتتحفظ باسمك.</p>' +
-      '<form class="hero-search" id="heroSearch">' +
-      '<label class="search-field">' + I.search +
-      '<input id="heroSearchInput" type="search" placeholder="دوّر على درس أو سؤال…" autocomplete="off" /></label>' +
-      '<button class="btn" type="submit">بحث</button>' +
-      "</form>" +
-      "</div>" + heroStack() + "</div>" +
+      '<p class="lede">اختار المادة من تحت، وهتلاقي كل فيديوهاتها وامتحاناتها على طول.</p>' +
+      "</div>" +
+      "</div></section>" +
+
+      '<div class="wrap">' +
+      '<div class="section-head subjects-head"><h2>المواد</h2><span class="sub">دوس على المادة تفتح لك فيديوهاتها</span></div>' +
+      '<div class="subject-grid">' + D.subjects.map(subjectCard).join("") + "</div>" +
+
       '<div class="stats">' +
       '<div class="stat"><span class="k">' + ar(t.subjects) + '</span><span class="l">مادة</span></div>' +
       '<div class="stat"><span class="k">' + ar(t.lessons) + '</span><span class="l">درس بالفيديو</span></div>' +
       '<div class="stat"><span class="k">' + ar(t.questions) + '</span><span class="l">سؤال</span></div>' +
       '<div class="stat"><span class="k" id="visitsNum">' + ar(visitors) + '</span><span class="l">زائر للمنصة</span></div>' +
       "</div>" +
-      "</div></section>" +
 
-      '<div class="wrap"><div class="home-grid">' +
-      "<div>" +
-      '<div class="section-head"><h2>المواد</h2><span class="sub">اختار المادة وابدأ</span></div>' +
-      '<div class="subject-grid">' +
-      D.subjects.map(subjectCard).join("") +
+      '<div class="section">' +
+      '<div class="section-head"><h2 style="display:flex;align-items:center;gap:8px"><span style="width:20px;height:20px;color:var(--gold)">' + I.trophy + "</span> لوحة الشرف</h2>" +
+      '<span class="sub">أعلى الدرجات في الامتحانات</span></div>' +
+      '<div class="card" style="padding:6px 18px 14px"><div id="lbBox">' + leaderRows(rows, 8) + "</div></div>" +
       "</div>" +
-      '<div class="soon-strip">باقي المواد هتنزل هنا واحدة واحدة</div>' +
-      "</div>" +
-
-      '<aside><div class="card" style="padding:18px">' +
-      '<div class="section-head" style="margin-bottom:10px"><h2 style="font-size:17px;display:flex;align-items:center;gap:8px">' +
-      '<span style="width:20px;height:20px;color:var(--gold)">' + I.trophy + "</span> لوحة الشرف</h2>" +
-      "</div>" +
-      '<div id="lbBox">' + leaderRows(rows, 8) + "</div>" +
-      "</div></aside>" +
-      "</div></div>";
+      "</div>";
   }
 
   function subjectView(id) {
