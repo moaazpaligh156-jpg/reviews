@@ -483,3 +483,21 @@ main{min-height:60vh;padding-bottom:56px}
 /* الاسم إجباري */
 .name-err { color: #ff9a9a; font-size: 13px; margin-top: 8px; }
 .modal input.bad { border-color: #ff7b7b; box-shadow: 0 0 0 3px rgba(255,123,123,.15); }
+
+/* أسئلة الطلبة والأسئلة والأجوبة */
+.qa { margin-top: 22px; }
+.qa-form { background: var(--card, #12181a); border: 1px solid var(--line, #243033); border-radius: 16px; padding: 16px; }
+.qa-form h4 { margin: 0 0 6px; font-size: 17px; }
+.qa-sub { margin: 0 0 12px; color: var(--muted, #8fa3a5); font-size: 13.5px; }
+.qa-form textarea { width: 100%; box-sizing: border-box; resize: vertical; min-height: 74px; padding: 12px 14px; border-radius: 12px;
+  border: 1px solid var(--line, #243033); background: rgba(0,0,0,.25); color: inherit; font: inherit; }
+.qa-form textarea:focus { outline: none; border-color: var(--accent, #35d3a3); box-shadow: 0 0 0 3px rgba(53,211,163,.14); }
+.qa-actions { display: flex; align-items: center; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
+.qa-msg { font-size: 13.5px; }
+.qa-msg.ok { color: var(--accent, #35d3a3); }
+.qa-msg.bad { color: #ff9a9a; }
+.faq { margin-top: 18px; }
+.faq h4 { margin: 0 0 10px; font-size: 17px; }
+.faq-item { border: 1px solid var(--line, #243033); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; background: rgba(255,255,255,.02); }
+.faq-q { font-weight: 700; margin-bottom: 6px; }
+.faq-a { color: var(--muted, #8fa3a5); font-size: 14px; line-height: 1.7; }
