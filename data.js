@@ -14,7 +14,8 @@ window.SITE = {
      "range": "سؤال ١ – ٣٣",
      "duration": "حوالي ١٠ دقايق",
      "questions": 33,
-     "youtube": "nXiAvVADSDE"
+     "youtube": "nXiAvVADSDE",
+     "faq": []
     },
     {
      "id": "p2",
@@ -22,7 +23,8 @@ window.SITE = {
      "range": "سؤال ٣٤ – ٦٦",
      "duration": "حوالي ١٠ دقايق",
      "questions": 33,
-     "youtube": "r3uIwphpcYk"
+     "youtube": "r3uIwphpcYk",
+     "faq": []
     },
     {
      "id": "p3",
@@ -30,7 +32,8 @@ window.SITE = {
      "range": "سؤال ٦٧ – ٩٩",
      "duration": "حوالي ١٠ دقايق",
      "questions": 33,
-     "youtube": "gCSigOp8sgE"
+     "youtube": "gCSigOp8sgE",
+     "faq": []
     }
    ],
    "exams": [
@@ -763,7 +766,8 @@ window.SITE = {
      "range": "صح وغلط ١ – ٢٠",
      "duration": "١٣:٥٥",
      "questions": 0,
-     "youtube": "pgbDE3vxV1E"
+     "youtube": "pgbDE3vxV1E",
+     "faq": []
     },
     {
      "id": "s2",
@@ -771,7 +775,8 @@ window.SITE = {
      "range": "أهم أفكار المادة",
      "duration": "١٨:١٥",
      "questions": 0,
-     "youtube": "qXZFK2WZn8M"
+     "youtube": "qXZFK2WZn8M",
+     "faq": []
     },
     {
      "id": "s3",
@@ -779,7 +784,8 @@ window.SITE = {
      "range": "اختيار من متعدد ١ – ٤٤",
      "duration": "٤٢:٣٥",
      "questions": 0,
-     "youtube": "ZybWlgy02xY"
+     "youtube": "ZybWlgy02xY",
+     "faq": []
     }
    ],
    "exams": []
