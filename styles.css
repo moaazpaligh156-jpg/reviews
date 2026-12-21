@@ -479,3 +479,7 @@ main{min-height:60vh;padding-bottom:56px}
   .score-ring{width:128px;height:128px}
   .score-ring .sr-big{font-size:29px}
 }
+
+/* الاسم إجباري */
+.name-err { color: #ff9a9a; font-size: 13px; margin-top: 8px; }
+.modal input.bad { border-color: #ff7b7b; box-shadow: 0 0 0 3px rgba(255,123,123,.15); }
