@@ -70,6 +70,21 @@
       }
     },
 
+    /* بيرجّع Promise بعد ما السؤال يتحفظ في Firestore */
+    askQuestion: function (q) {
+      var d = remote();
+      if (!d) return Promise.reject(new Error("offline"));
+      return d.collection("questions").add({
+        subject: String(q.subject || ""),
+        subjectName: String(q.subjectName || ""),
+        lesson: String(q.lesson || ""),
+        lessonTitle: String(q.lessonTitle || ""),
+        name: String(state.name || ""),
+        text: String(q.text || ""),
+        ts: window.firebase.firestore.FieldValue.serverTimestamp()
+      });
+    },
+
     localLeaderboard: function (subjectId) {
       var seen = {}, rows = [];
       state.scores
