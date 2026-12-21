@@ -501,3 +501,8 @@ main{min-height:60vh;padding-bottom:56px}
 .faq-item { border: 1px solid var(--line, #243033); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; background: rgba(255,255,255,.02); }
 .faq-q { font-weight: 700; margin-bottom: 6px; }
 .faq-a { color: var(--muted, #8fa3a5); font-size: 14px; line-height: 1.7; }
+
+/* الامتحان مرة واحدة بس */
+.done-chip { display: inline-block; padding: 6px 14px; border-radius: 999px; background: rgba(53,211,163,.14); color: var(--accent, #35d3a3);
+  font-size: 13px; font-weight: 700; margin-bottom: 14px; }
+.result-note { color: var(--muted, #8fa3a5); font-size: 13px; line-height: 1.8; margin: 10px auto 0; max-width: 460px; text-align: center; }
