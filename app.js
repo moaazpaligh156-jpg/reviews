@@ -317,11 +317,59 @@
   var examRun = null;
   var lastResult = null;
 
+  var attemptsDone = {};
+
+  function doneView(s, e, a) {
+    var pct = a.pct != null ? a.pct : Math.round((a.score / a.total) * 100);
+    var msg = pct >= 90 ? "ماشاء الله، شغل ممتاز" : pct >= 75 ? "كويس جدًا، فاضل شوية صغيرة" : pct >= 50 ? "نص الطريق — راجع الفيديو تاني" : "مش مشكلة، اسمع الشرح مرة كمان";
+    return '<div class="wrap"><div class="exam-wrap">' +
+      '<div class="crumbs"><a href="#/">الرئيسية</a><span class="sep">/</span>' +
+      '<a href="#/s/' + s.id + '">' + esc(s.name) + '</a><span class="sep">/</span><span>' + esc(e.title) + "</span></div>" +
+      '<div class="card result-card">' +
+      '<div class="done-chip">خلصت الامتحان ده</div>' +
+      '<div class="score-ring" style="--p:' + pct + '"><span class="sr-in"><span class="sr-big">' + ar(a.score) + '</span><span class="sr-of">من ' + ar(a.total) + "</span></span></div>" +
+      '<h2 class="result-title">' + msg + "</h2>" +
+      '<p class="result-sub">' + esc(e.title) + " · درجة محفوظة باسم " + esc(a.name || window.Store.name) + "</p>" +
+      '<p class="result-note">الامتحان بيتعمل مرة واحدة بس لكل اسم، عشان محدش يحل الأول ويشوف الإجابات ويرجع يعيد. درجتك ظاهرة في لوحة الشرف.</p>' +
+      '<div class="result-actions"><a class="btn ghost" href="#/s/' + s.id + '">رجّع للمادة</a>' +
+      (e.lessonId ? '<a class="btn" href="#/s/' + s.id + '/l/' + e.lessonId + '">راجع الدرس</a>' : "") +
+      "</div></div></div></div>";
+  }
+
+  var checkedAttempts = {};
+
+  function examKeyOf(sid, eid) { return sid + "/" + eid; }
+
   function examView(sid, eid) {
     var s = subjectById(sid);
     if (!s) return notFound();
     var e = examById(s, eid);
     if (!e) return notFound();
+
+    var key = examKeyOf(sid, eid);
+    var name = window.Store.name;
+
+    /* خلص الامتحان قبل كده (بالاسم ده)؟ نعرض درجته وبس */
+    var known = attemptsDone[key] || window.Store.cachedAttempt(key, name);
+    if (known) {
+      examRun = { s: s, e: e, answers: {}, submitted: true };
+      lastResult = known;
+      return doneView(s, e, known);
+    }
+
+    /* نتأكد من السيرفر الأول (مش من المتصفح بس) */
+    if (name && !checkedAttempts[key]) {
+      checkedAttempts[key] = true;
+      setTimeout(function () {
+        window.Store.fetchAttempt(key, name).then(function (row) {
+          if (row) attemptsDone[key] = row;
+          if (location.hash.indexOf("/s/" + sid + "/e/" + eid) > -1) render();
+        });
+      }, 0);
+      return '<div class="wrap"><div class="exam-wrap">' +
+        '<div class="empty">بنتأكد من درجتك…</div></div></div>';
+    }
+
     examRun = { s: s, e: e, answers: {}, submitted: false };
     lastResult = null;
 
@@ -385,16 +433,29 @@
     lastResult = { score: score, total: total };
 
     function persist() {
-      window.Store.saveScore({
+      var key = examKeyOf(examRun.s.id, e.id);
+      var payload = {
         name: window.Store.name,
         subject: examRun.s.id,
         subjectName: examRun.s.name,
         exam: e.id,
         examTitle: e.title,
+        lesson: e.lessonId || "",
         score: score,
-        total: total
+        total: total,
+        pct: Math.round((score / total) * 100)
+      };
+      window.Store.saveAttempt(key, payload).then(function () {
+        window.Store.saveScore(payload);
+        attemptsDone[key] = payload;
+        renderResult();
+      }).catch(function (err) {
+        /* السيرفر رفض = الامتحان متسجل قبل كده بالاسم ده */
+        window.Store.fetchAttempt(key, window.Store.name).then(function (row) {
+          if (row) attemptsDone[key] = row;
+          render();
+        });
       });
-      renderResult();
     }
 
     if (!window.Store.name) {
@@ -439,8 +500,9 @@
       (window.Store.name ? " · اتحفظت باسم " + esc(window.Store.name) : "") + "</p>" +
       '<div class="result-actions">' +
       '<a class="btn ghost" href="#/s/' + s.id + '">رجّع للمادة</a>' +
-      '<button class="btn" type="button" id="retryExam">أعد الامتحان</button>' +
-      "</div></div>" + review +
+      (e.lessonId ? '<a class="btn" href="#/s/' + s.id + '/l/' + e.lessonId + '">راجع الدرس</a>' : "") +
+      "</div>" +
+      '<p class="result-note">الامتحان بيتعمل مرة واحدة بس لكل اسم.</p></div>' + review +
       "</div></div>";
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
