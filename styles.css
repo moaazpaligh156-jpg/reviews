@@ -506,3 +506,48 @@ main{min-height:60vh;padding-bottom:56px}
 .done-chip { display: inline-block; padding: 6px 14px; border-radius: 999px; background: rgba(53,211,163,.14); color: var(--accent, #35d3a3);
   font-size: 13px; font-weight: 700; margin-bottom: 14px; }
 .result-note { color: var(--muted, #8fa3a5); font-size: 13px; line-height: 1.8; margin: 10px auto 0; max-width: 460px; text-align: center; }
+
+/* كمّل من حيث ما وقفت */
+.last-card { display: flex; align-items: center; gap: 14px; margin: 0 0 18px; padding: 14px 18px; border-radius: 16px;
+  background: linear-gradient(90deg, rgba(53,211,163,.12), rgba(53,211,163,.03)); border: 1px solid rgba(53,211,163,.28);
+  text-decoration: none; color: inherit; }
+.last-card:hover { border-color: rgba(53,211,163,.55); }
+.lc-ico { width: 40px; height: 40px; border-radius: 12px; background: rgba(53,211,163,.18); color: var(--accent, #35d3a3); display: grid; place-items: center; flex: 0 0 auto; }
+.lc-ico svg { width: 20px; height: 20px; }
+.lc-body { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; }
+.lc-l { font-size: 12.5px; color: var(--accent, #35d3a3); font-weight: 700; }
+.lc-t { font-size: 15.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lc-s { font-size: 12.5px; color: var(--muted, #8fa3a5); }
+.lc-go { color: var(--accent, #35d3a3); }
+.lc-go svg { width: 20px; height: 20px; }
+
+/* فهرس الأسئلة في الفيديو */
+.q-index { margin-top: 16px; background: var(--card, #12181a); border: 1px solid var(--line, #243033); border-radius: 16px; padding: 14px 16px; }
+.q-index h4 { margin: 0 0 10px; font-size: 15.5px; }
+.qi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; max-height: 210px; overflow: auto; }
+.qi { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 10px; border-radius: 10px;
+  border: 1px solid var(--line, #243033); background: rgba(255,255,255,.02); color: inherit; font: inherit; cursor: pointer; }
+.qi:hover { border-color: var(--accent, #35d3a3); color: var(--accent, #35d3a3); }
+.qi-n { font-weight: 700; }
+.qi-t { font-size: 12px; color: var(--muted, #8fa3a5); font-variant-numeric: tabular-nums; }
+
+/* زرار المشاركة */
+.lesson-tools { display: flex; gap: 10px; margin-top: 14px; }
+.lesson-tools .btn svg { width: 16px; height: 16px; }
+
+/* راجع غلطاتك */
+.rv-watch { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 13px; font-weight: 700;
+  color: var(--accent, #35d3a3); text-decoration: none; }
+.rv-watch svg { width: 14px; height: 14px; }
+
+/* الملازم */
+.files-list { display: grid; gap: 10px; }
+.file-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px;
+  border: 1px solid var(--line, #243033); background: rgba(255,255,255,.02); text-decoration: none; color: inherit; }
+.file-row:hover { border-color: var(--accent, #35d3a3); }
+.fr-ico { width: 36px; height: 36px; border-radius: 10px; background: rgba(53,211,163,.14); color: var(--accent, #35d3a3); display: grid; place-items: center; flex: 0 0 auto; }
+.fr-ico svg { width: 18px; height: 18px; }
+.fr-body { display: flex; flex-direction: column; flex: 1 1 auto; }
+.fr-t { font-weight: 700; font-size: 14.5px; }
+.fr-s { font-size: 12px; color: var(--muted, #8fa3a5); }
+.fr-dl { font-size: 13px; color: var(--accent, #35d3a3); font-weight: 700; }
