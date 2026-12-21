@@ -21,6 +21,8 @@
     right: '<svg viewBox="0 0 24 24"><path d="M10 6l6 6-6 6"></path></svg>',
     film: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"></rect><path d="M3 9h18M8 4v5M16 4v5"></path></svg>',
     book: '<svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"></path><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H19v3H6.5A2.5 2.5 0 0 1 4 20.5z"></path></svg>',
+    share: '<svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.6"></circle><circle cx="6" cy="12" r="2.6"></circle><circle cx="18" cy="19" r="2.6"></circle><path d="M8.3 10.7l7.4-4.3M8.3 13.3l7.4 4.3"></path></svg>',
+    clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg>',
     check: '<svg viewBox="0 0 24 24"><path d="M5 13l4 4 10-10"></path></svg>',
     trophy: '<svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"></path><path d="M8 5H5v2a3 3 0 0 0 3 3M16 5h3v2a3 3 0 0 1-3 3"></path><path d="M12 13v4M9 20h6"></path></svg>',
     eye: '<svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>'
@@ -114,6 +116,27 @@
     input.addEventListener("keydown", function (e) { if (e.key === "Enter") save(); });
   }
 
+  /* ---------- آخر حاجة اتفتحت (كمّل من حيث ما وقفت) ---------- */
+  var LAST_KEY = "mp-last-v1";
+  function readLast() {
+    try { return JSON.parse(localStorage.getItem(LAST_KEY) || "null"); } catch (e) { return null; }
+  }
+  function saveLast(obj) {
+    try { localStorage.setItem(LAST_KEY, JSON.stringify(obj)); } catch (e) {}
+  }
+  function mmss(sec) {
+    sec = Math.max(0, Math.round(sec));
+    var m = Math.floor(sec / 60), r = sec % 60;
+    return ar(m) + ":" + (r < 10 ? "٠" : "") + ar(r);
+  }
+  function timingFor(s, lessonId, qnum) {
+    var l = null;
+    (s.lessons || []).forEach(function (x) { if (x.id === lessonId) l = x; });
+    if (!l || !l.timings) return null;
+    var v = l.timings[String(qnum)];
+    return v == null ? null : v;
+  }
+
   /* ---------- views ---------- */
   function leaderRows(rows, limit) {
     if (!rows.length) {
@@ -157,6 +180,19 @@
       "</a>";
   }
 
+  function lastCard() {
+    var last = readLast();
+    if (!last || !last.href) return "";
+    var sub = subjectById(last.subject);
+    if (!sub || sub.soon) return "";
+    return '<a class="last-card" href="' + esc(last.href) + '">' +
+      '<span class="lc-ico">' + I.play + "</span>" +
+      '<span class="lc-body"><span class="lc-l">كمّل من حيث ما وقفت</span>' +
+      '<span class="lc-t">' + esc(last.title) + '</span>' +
+      '<span class="lc-s">' + esc(last.subjectName || sub.name) + "</span></span>" +
+      '<span class="lc-go">' + I.left + "</span></a>";
+  }
+
   function homeView() {
     var t = totals();
     var rows = window.Store.leaderboard(null, 8);
@@ -172,6 +208,7 @@
       "</div></section>" +
 
       '<div class="wrap">' +
+      lastCard() +
       '<div class="section-head subjects-head"><h2>المواد</h2><span class="sub">دوس على المادة تفتح لك فيديوهاتها</span></div>' +
       '<div class="subject-grid">' + D.subjects.map(subjectCard).join("") + "</div>" +
 
@@ -225,6 +262,17 @@
       (q ? '<span class="chip">' + I.book + ar(q) + " سؤال</span>" : "") +
       "</div></div></div>" +
 
+      ((s.files && s.files.length)
+        ? '<div class="section"><div class="section-head"><h2>ملازم ومذكرات</h2><span class="sub">' + ar(s.files.length) + " ملف</span></div>" +
+          '<div class="files-list">' + s.files.map(function (f) {
+            return '<a class="file-row" href="' + esc(f.url || "#") + '" target="_blank" rel="noopener">' +
+              '<span class="fr-ico">' + I.book + "</span>" +
+              '<span class="fr-body"><span class="fr-t">' + esc(f.title || "ملف") + "</span>" +
+              (f.size ? '<span class="fr-s">' + esc(f.size) + "</span>" : "") + "</span>" +
+              '<span class="fr-dl">تحميل</span></a>';
+          }).join("") + "</div></div>"
+        : "") +
+
       '<div class="section">' +
       '<div class="section-head"><h2>الدروس</h2><span class="sub">' + ar(s.lessons.length) + " فيديو</span></div>" +
       '<label class="search-field" style="max-width:420px">' + I.search +
@@ -244,7 +292,7 @@
       "</div>";
   }
 
-  function lessonView(sid, lid) {
+  function lessonView(sid, lid, startSec) {
     var s = subjectById(sid);
     if (!s) return notFound();
     var idx = -1;
@@ -253,9 +301,11 @@
     var l = s.lessons[idx];
     var prev = s.lessons[idx - 1], next = s.lessons[idx + 1];
 
+    var base = "https://www.youtube.com/embed/" + esc(l.youtube) + "?rel=0&modestbranding=1";
+    var startAt = Math.max(0, Math.round(startSec || 0));
     var player = l.youtube
-      ? '<div class="player"><iframe src="https://www.youtube.com/embed/' + esc(l.youtube) +
-        '?rel=0&modestbranding=1" title="' + esc(l.title) +
+      ? '<div class="player"><iframe id="ytPlayer" data-base="' + base + '" src="' + base + (startAt ? "&start=" + startAt : "") +
+        '" title="' + esc(l.title) +
         '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>'
       : '<div class="player"><div class="ph"><span class="ph-chip">' + esc(l.duration) + '</span>' +
         '<div class="ph-inner"><div class="ph-play">' + I.play + "</div>" +
@@ -280,11 +330,25 @@
           '<span style="width:16px;height:16px;color:var(--accent)">' + I.left + "</span></a>") +
       "</div>";
 
+    var tKeys = Object.keys(l.timings || {}).sort(function (a, b) { return +a - +b; });
+    var index = tKeys.length
+      ? '<div class="q-index"><h4>الأسئلة في الفيديو</h4>' +
+        '<div class="qi-grid">' + tKeys.map(function (k) {
+          return '<button class="qi" type="button" data-sec="' + Math.round(l.timings[k]) + '">' +
+            '<span class="qi-n">' + ar(k) + '</span><span class="qi-t">' + mmss(l.timings[k]) + "</span></button>";
+        }).join("") + "</div></div>"
+      : "";
+
+    var shareUrl = "https://wa.me/?text=" + encodeURIComponent(l.title + " — " + s.name + "\n" +
+      "https://moaazpaligh156-jpg.github.io/reviews/#/s/" + s.id + "/l/" + l.id);
+    var share = '<div class="lesson-tools"><a class="btn ghost sm" href="' + shareUrl + '" target="_blank" rel="noopener">' +
+      I.share + " شارك الدرس</a></div>";
+
     return '<div class="wrap">' +
       '<div class="crumbs"><a href="#/">الرئيسية</a><span class="sep">/</span>' +
       '<a href="#/s/' + s.id + '">' + esc(s.name) + '</a><span class="sep">/</span><span>' + esc(l.title) + "</span></div>" +
       '<div class="lesson-grid">' +
-      "<div>" + player +
+      "<div>" + player + index + share +
       '<h1 class="lesson-title">' + esc(l.title) + "</h1>" +
       '<p class="lesson-sub">' + esc(l.range) + " · " + esc(l.duration) + (l.questions ? " · " + ar(l.questions) + " سؤال" : "") + "</p>" +
       nav + qaBlock(l) + "</div>" +
@@ -486,6 +550,12 @@
             (w.mine === undefined ? " · سيبتها فاضية" : "") +
             (w.q.idea ? " · " + esc(w.q.idea) : "") + "</div>" +
             (w.q.note ? '<div class="q-note">' + esc(w.q.note) + "</div>" : "") +
+            (function () {
+              var t = timingFor(s, e.lessonId, w.q.n);
+              if (t == null || !e.lessonId) return "";
+              return '<a class="rv-watch" href="#/s/' + s.id + "/l/" + e.lessonId + "/t/" + Math.round(t) + '">' +
+                I.play + " شوف الشرح · " + mmss(t) + "</a>";
+            })() +
             "</div></div>";
         }).join("") + "</div>";
     } else {
@@ -572,7 +642,7 @@
     var html;
     if (p.length === 0) html = homeView();
     else if (p[0] === "search") html = searchView(decodeURIComponent(p[1] || ""));
-    else if (p[0] === "s" && p[1] && p[2] === "l" && p[3]) html = lessonView(p[1], p[3]);
+    else if (p[0] === "s" && p[1] && p[2] === "l" && p[3]) html = lessonView(p[1], p[3], p[4] === "t" ? +p[5] : 0);
     else if (p[0] === "s" && p[1] && p[2] === "e" && p[3]) html = examView(p[1], p[3]);
     else if (p[0] === "s" && p[1]) html = subjectView(p[1]);
     else html = notFound();
@@ -667,6 +737,34 @@
         });
       });
     }
+    var qiButtons = document.querySelectorAll(".qi");
+    Array.prototype.forEach.call(qiButtons, function (b) {
+      b.addEventListener("click", function () {
+        var f = document.getElementById("ytPlayer");
+        if (!f) return;
+        var sec = +b.getAttribute("data-sec") || 0;
+        f.src = f.getAttribute("data-base") + "&start=" + sec + "&autoplay=1";
+        f.scrollIntoView({ block: "center", behavior: "smooth" });
+      });
+    });
+
+    /* سجّل آخر حاجة اتفتحت */
+    var p = parseHash();
+    if (p[0] === "s" && p[1] && p[2] === "l" && p[3]) {
+      var sub = subjectById(p[1]);
+      if (sub) {
+        var les = null;
+        (sub.lessons || []).forEach(function (x) { if (x.id === p[3]) les = x; });
+        if (les) saveLast({ href: location.hash, title: les.title, subject: p[1], subjectName: sub.name, at: Date.now() });
+      }
+    } else if (p[0] === "s" && p[1] && p[2] === "e" && p[3]) {
+      var sub2 = subjectById(p[1]);
+      if (sub2) {
+        var ex = examById(sub2, p[3]);
+        if (ex) saveLast({ href: location.hash, title: ex.title, subject: p[1], subjectName: sub2.name, at: Date.now() });
+      }
+    }
+
     var qaSend = document.getElementById("qaSend");
     if (qaSend) {
       qaSend.addEventListener("click", function () {
