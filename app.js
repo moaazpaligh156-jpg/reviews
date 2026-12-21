@@ -233,7 +233,10 @@
     var q = 0;
     s.exams.forEach(function (e) { q += e.questions.length; });
 
-    var lessons = s.lessons.map(function (l, i) {
+    var coreLessons = s.lessons.filter(function (l) { return !l.solved; });
+    var solvedLessons = s.lessons.filter(function (l) { return l.solved; });
+
+    var lessons = coreLessons.map(function (l, i) {
       return '<a class="lesson-row" href="#/s/' + s.id + "/l/" + l.id + '">' +
         '<span class="lesson-num">' + ar(i + 1) + "</span>" +
         "<span><h4>" + esc(l.title) + "</h4>" +
@@ -279,6 +282,18 @@
       '<input id="lessonFilter" type="search" placeholder="دوّر على درس في المادة…" autocomplete="off" /></label>' +
       '<div class="lesson-list" id="lessonList">' + lessons + "</div>" +
       "</div>" +
+
+      (solvedLessons.length
+        ? '<div class="section">' +
+          '<div class="section-head"><h2>مسائل محلولة</h2><span class="sub">' + ar(solvedLessons.length) + " فيديو</span></div>" +
+          '<div class="lesson-list">' + solvedLessons.map(function (l, i) {
+            return '<a class="lesson-row" href="#/s/' + s.id + "/l/" + l.id + '">' +
+              '<span class="lesson-num">' + ar(i + 1) + "</span>" +
+              "<span><h4>" + esc(l.title) + "</h4>" +
+              '<span class="lr-meta">' + esc(l.range) + " · " + esc(l.duration) + "</span></span>" +
+              '<span class="lr-play">' + I.play + "</span></a>";
+          }).join("") + "</div></div>"
+        : "") +
 
       (s.exams.length
         ? '<div class="section">' +
