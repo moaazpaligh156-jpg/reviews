@@ -65,19 +65,25 @@
   function openNameModal(opts) {
     opts = opts || {};
     var current = window.Store.name || "";
+    var required = !!opts.required || !current;   // مفيش خروج من غير اسم
+    var sub = required
+      ? "اكتب اسمك الأول عشان تدخل الامتحان وتتحفظ درجتك في لوحة الشرف. الاسم بس، من غير باسورد ولا إيميل."
+      : "اكتب اسمك بس، من غير باسورد ولا إيميل. بنحفظ درجاتك وبنحطك في لوحة الشرف بالاسم ده.";
     modalRoot.innerHTML =
       '<div class="modal-backdrop"><div class="modal">' +
       "<h3>" + (current ? "غيّر اسمك" : "اسمك إيه؟") + "</h3>" +
-      "<p>اكتب اسمك بس، من غير باسورد ولا إيميل. بنحفظ درجاتك وبنحطك في لوحة الشرف بالاسم ده.</p>" +
+      "<p>" + sub + "</p>" +
       '<input id="nameInput" type="text" maxlength="28" placeholder="مثال: معاذ" value="' + esc(current) + '" />' +
+      '<div class="name-err" id="nameErr" hidden>لازم تكتب اسمك الأول.</div>' +
       '<div class="modal-actions">' +
-      '<button class="btn" id="nameSave" type="button">احفظ</button>' +
-      '<button class="btn ghost" id="nameSkip" type="button">بعدين</button>' +
+      '<button class="btn" id="nameSave" type="button">احفظ وابدأ</button>' +
+      (required ? "" : '<button class="btn ghost" id="nameSkip" type="button">إلغاء</button>') +
       "</div>" +
       '<div class="hint">الاسم ده هو اللي هيظهر في لوحة الشرف.</div>' +
       "</div></div>";
     document.body.classList.add("modal-open");
     var input = document.getElementById("nameInput");
+    var err = document.getElementById("nameErr");
     input.focus();
     input.select();
 
@@ -87,17 +93,24 @@
     }
     function save() {
       var v = input.value.trim();
-      if (!v) { input.focus(); return; }
+      if (!v) {
+        err.hidden = false;
+        input.classList.add("bad");
+        input.focus();
+        return;
+      }
       window.Store.setName(v);
       paintChip();
       close();
       if (opts.onSave) opts.onSave();
     }
     document.getElementById("nameSave").addEventListener("click", save);
-    document.getElementById("nameSkip").addEventListener("click", function () {
+    var skip = document.getElementById("nameSkip");
+    if (skip) skip.addEventListener("click", function () {
       close();
       if (opts.onCancel) opts.onCancel();
     });
+    input.addEventListener("input", function () { err.hidden = true; input.classList.remove("bad"); });
     input.addEventListener("keydown", function (e) { if (e.key === "Enter") save(); });
   }
 
@@ -360,10 +373,7 @@
     }
 
     if (!window.Store.name) {
-      openNameModal({
-        onSave: persist,
-        onCancel: function () { renderResult(); }
-      });
+      openNameModal({ required: true, onSave: persist });
     } else {
       persist();
     }
@@ -463,6 +473,15 @@
 
   function render() {
     var p = parseHash();
+
+    /* مفيش امتحان من غير اسم */
+    if (p[0] === "s" && p[2] === "e" && !window.Store.name) {
+      examRun = null;
+      lastResult = null;
+      openNameModal({ required: true, onSave: function () { render(); } });
+      return;
+    }
+
     var html;
     if (p.length === 0) html = homeView();
     else if (p[0] === "search") html = searchView(decodeURIComponent(p[1] || ""));
@@ -548,7 +567,7 @@
 
   if (!window.Store.name) {
     setTimeout(function () {
-      if (!window.Store.name && !document.querySelector(".modal-backdrop")) openNameModal({});
+      if (!window.Store.name && !document.querySelector(".modal-backdrop")) openNameModal({ required: true });
     }, 700);
   }
 })();
