@@ -330,7 +330,8 @@
           '<span style="width:16px;height:16px;color:var(--accent)">' + I.left + "</span></a>") +
       "</div>";
 
-    var tKeys = Object.keys(l.timings || {}).sort(function (a, b) { return +a - +b; });
+    /* الترتيب بالتوقيت نفسه مش برقم السؤال (ترتيب الملزمة فيه ١٨ قبل ٨) */
+    var tKeys = Object.keys(l.timings || {}).sort(function (a, b) { return l.timings[a] - l.timings[b]; });
     var index = tKeys.length
       ? '<div class="q-index"><h4>الأسئلة في الفيديو</h4>' +
         '<div class="qi-grid">' + tKeys.map(function (k) {
