@@ -147,12 +147,13 @@
       '<div class="sc-top">' +
       '<span class="sc-icon">' + esc(s.letter || s.name.charAt(0)) + "</span>" +
       "<div><h3>" + esc(s.name) + "</h3>" +
-      '<div class="sc-meta">' + ar(s.lessons.length) + " دروس · " + ar(s.exams.length) + " امتحان</div></div>" +
+      '<div class="sc-meta">' + ar(s.lessons.length) + " دروس" +
+      (s.exams.length ? " · " + ar(s.exams.length) + " امتحان" : "") + "</div></div>" +
       "</div>" +
       '<p class="sc-desc">' + esc(s.desc) + "</p>" +
       '<div class="sc-cta"><span>افتح المادة</span>' + I.left + "</div>" +
       '<div class="sc-foot"><span class="badge">' + ar(s.lessons.length) + " فيديو</span>" +
-      '<span class="badge">' + ar(q) + " سؤال</span></div>" +
+      (q ? '<span class="badge">' + ar(q) + " سؤال</span>" : "") + "</div>" +
       "</a>";
   }
 
@@ -220,8 +221,8 @@
       '<p class="ph-sub">' + esc(s.longDesc || s.desc) + "</p>" +
       '<div class="chips">' +
       '<span class="chip">' + I.film + ar(s.lessons.length) + " دروس</span>" +
-      '<span class="chip">' + I.check + ar(s.exams.length) + " امتحانات</span>" +
-      '<span class="chip">' + I.book + ar(q) + " سؤال</span>" +
+      (s.exams.length ? '<span class="chip">' + I.check + ar(s.exams.length) + " امتحانات</span>" : "") +
+      (q ? '<span class="chip">' + I.book + ar(q) + " سؤال</span>" : "") +
       "</div></div></div>" +
 
       '<div class="section">' +
@@ -231,10 +232,15 @@
       '<div class="lesson-list" id="lessonList">' + lessons + "</div>" +
       "</div>" +
 
-      '<div class="section">' +
-      '<div class="section-head"><h2>الامتحانات</h2><span class="sub">تصحيح أوتوماتيك ودرجة بتتحفظ</span></div>' +
-      '<div class="exam-grid">' + exams + "</div>" +
-      "</div>" +
+      (s.exams.length
+        ? '<div class="section">' +
+          '<div class="section-head"><h2>الامتحانات</h2><span class="sub">تصحيح أوتوماتيك ودرجة بتتحفظ</span></div>' +
+          '<div class="exam-grid">' + exams + "</div>" +
+          "</div>"
+        : '<div class="section">' +
+          '<div class="section-head"><h2>الامتحانات</h2><span class="sub">قريب</span></div>' +
+          '<div class="empty">امتحانات المادة هتنزل هنا أول ما الأسئلة تجهز.</div>' +
+          "</div>") +
       "</div>";
   }
 
