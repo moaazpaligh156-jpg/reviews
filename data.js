@@ -140,6 +140,36 @@ window.SITE = {
       "99": 562.4
      },
      "faq": []
+    },
+    {
+     "id": "m1",
+     "solved": true,
+     "title": "مسائل نسب السيطرة (١) — سيطرة ١٠٠٪ وتكلفة الاستثمار وقيود الاقتناء",
+     "range": "مسألة ١",
+     "duration": "١١:٢٢",
+     "questions": 0,
+     "youtube": "j5oleVM0mkk",
+     "faq": []
+    },
+    {
+     "id": "m2",
+     "solved": true,
+     "title": "مسائل نسب السيطرة (٢) — صافي الأصول العادلة والشهرة الموجبة",
+     "range": "مسألة ٢",
+     "duration": "١٢:١٢",
+     "questions": 0,
+     "youtube": "RJuUcbSuAnA",
+     "faq": []
+    },
+    {
+     "id": "m3",
+     "solved": true,
+     "title": "مسائل نسب السيطرة (٣) — سيطرة ٨٠٪ وحقوق غير المسيطرة والقوائم المجمعة",
+     "range": "مسألة ٣",
+     "duration": "١٣:١٢",
+     "questions": 0,
+     "youtube": "dphzsP6AgFo",
+     "faq": []
     }
    ],
    "exams": [
