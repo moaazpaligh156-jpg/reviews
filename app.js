@@ -1,0 +1,568 @@
+/* app.js — منصة المراجعات (إعداد MP) */
+(function () {
+  "use strict";
+
+  var D = window.SITE || { name: "منصة المراجعات", subjects: [] };
+  var AR = "٠١٢٣٤٥٦٧٨٩";
+  var app = document.getElementById("app");
+  var modalRoot = document.getElementById("modal-root");
+
+  function ar(v) { return String(v).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  var I = {
+    search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>',
+    play: '<svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z" fill="currentColor" stroke="none"></path></svg>',
+    left: '<svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"></path></svg>',
+    right: '<svg viewBox="0 0 24 24"><path d="M10 6l6 6-6 6"></path></svg>',
+    film: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"></rect><path d="M3 9h18M8 4v5M16 4v5"></path></svg>',
+    book: '<svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"></path><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H19v3H6.5A2.5 2.5 0 0 1 4 20.5z"></path></svg>',
+    check: '<svg viewBox="0 0 24 24"><path d="M5 13l4 4 10-10"></path></svg>',
+    trophy: '<svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"></path><path d="M8 5H5v2a3 3 0 0 0 3 3M16 5h3v2a3 3 0 0 1-3 3"></path><path d="M12 13v4M9 20h6"></path></svg>',
+    eye: '<svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>'
+  };
+
+  /* ---------- data helpers ---------- */
+  function subjectById(id) {
+    return D.subjects.filter(function (s) { return s.id === id; })[0] || null;
+  }
+  function lessonById(s, id) {
+    return s.lessons.filter(function (l) { return l.id === id; })[0] || null;
+  }
+  function examById(s, id) {
+    return s.exams.filter(function (e) { return e.id === id; })[0] || null;
+  }
+  function totals() {
+    var lessons = 0, questions = 0, exams = 0;
+    D.subjects.forEach(function (s) {
+      lessons += s.lessons.length;
+      exams += s.exams.length;
+      s.exams.forEach(function (e) { questions += e.questions.length; });
+    });
+    return { subjects: D.subjects.length, lessons: lessons, exams: exams, questions: questions };
+  }
+
+  /* ---------- header chip ---------- */
+  function paintChip() {
+    var chip = document.getElementById("userChip");
+    if (!chip) return;
+    var name = window.Store.name;
+    if (name) {
+      chip.innerHTML = '<span class="av">' + esc(name.trim().charAt(0)) + '</span><span class="nm">' + esc(name) + "</span>";
+      chip.title = "غيّر اسمك";
+    } else {
+      chip.innerHTML = '<span class="av">؟</span><span class="nm ghost">اكتب اسمك</span>';
+      chip.title = "اكتب اسمك";
+    }
+  }
+
+  /* ---------- name modal ---------- */
+  function openNameModal(opts) {
+    opts = opts || {};
+    var current = window.Store.name || "";
+    modalRoot.innerHTML =
+      '<div class="modal-backdrop"><div class="modal">' +
+      "<h3>" + (current ? "غيّر اسمك" : "اسمك إيه؟") + "</h3>" +
+      "<p>اكتب اسمك بس، من غير باسورد ولا إيميل. بنحفظ درجاتك وبنحطك في لوحة الشرف بالاسم ده.</p>" +
+      '<input id="nameInput" type="text" maxlength="28" placeholder="مثال: معاذ" value="' + esc(current) + '" />' +
+      '<div class="modal-actions">' +
+      '<button class="btn" id="nameSave" type="button">احفظ</button>' +
+      '<button class="btn ghost" id="nameSkip" type="button">بعدين</button>' +
+      "</div>" +
+      '<div class="hint">الاسم ده هو اللي هيظهر في لوحة الشرف.</div>' +
+      "</div></div>";
+    document.body.classList.add("modal-open");
+    var input = document.getElementById("nameInput");
+    input.focus();
+    input.select();
+
+    function close() {
+      modalRoot.innerHTML = "";
+      document.body.classList.remove("modal-open");
+    }
+    function save() {
+      var v = input.value.trim();
+      if (!v) { input.focus(); return; }
+      window.Store.setName(v);
+      paintChip();
+      close();
+      if (opts.onSave) opts.onSave();
+    }
+    document.getElementById("nameSave").addEventListener("click", save);
+    document.getElementById("nameSkip").addEventListener("click", function () {
+      close();
+      if (opts.onCancel) opts.onCancel();
+    });
+    input.addEventListener("keydown", function (e) { if (e.key === "Enter") save(); });
+  }
+
+  /* ---------- views ---------- */
+  function leaderRows(rows, limit) {
+    if (!rows.length) {
+      return '<div class="empty">لسه محدش عمل امتحان.<br>كن أول واحد يظهر في لوحة الشرف.</div>';
+    }
+    return '<div class="lb-list">' + rows.slice(0, limit || 8).map(function (r, i) {
+      return '<div class="lb-row ' + (i < 3 ? "top" + (i + 1) : "") + '">' +
+        '<span class="lb-rank">' + ar(i + 1) + "</span>" +
+        '<span><span class="lb-name">' + esc(r.name) + '</span><span class="lb-sub">' + esc(r.subjectName || "") + "</span></span>" +
+        '<span class="lb-score">' + ar(r.score) + "<small> من " + ar(r.total) + "</small></span>" +
+        "</div>";
+    }).join("") + "</div>";
+  }
+
+  function subjectCard(s) {
+    var q = 0;
+    s.exams.forEach(function (e) { q += e.questions.length; });
+    return '<a class="subject-card" href="#/s/' + s.id + '">' +
+      '<div class="sc-top">' +
+      '<span class="sc-icon">' + esc(s.letter || s.name.charAt(0)) + "</span>" +
+      "<div><h3>" + esc(s.name) + "</h3>" +
+      '<div class="sc-meta">' + ar(s.lessons.length) + " دروس · " + ar(s.exams.length) + " امتحان</div></div>" +
+      "</div>" +
+      '<p class="sc-desc">' + esc(s.desc) + "</p>" +
+      '<div class="sc-foot"><span class="go">ابدأ المراجعة ' + I.left + "</span>" +
+      '<span class="badge">' + ar(q) + " سؤال</span></div>" +
+      "</a>";
+  }
+
+  function heroStack() {
+    var s = D.subjects[0];
+    if (!s) return "";
+    var items = s.lessons.map(function (l, i) {
+      return '<a class="hs-item" href="#/s/' + s.id + "/l/" + l.id + '">' +
+        '<span class="hs-n">' + ar(i + 1) + "</span>" +
+        "<span class=\"hs-tx\"><b>" + esc(l.title) + "</b><small>" + esc(l.range) + "</small></span>" +
+        '<span class="hs-play">' + I.play + "</span></a>";
+    }).join("");
+    return '<div class="hero-side"><div class="card hero-stack">' +
+      '<div class="hs-head"><span class="hs-title">' + esc(s.name) + "</span>" +
+      '<span class="badge">' + ar(s.lessons.length) + " أجزاء</span></div>" +
+      items +
+      '<a class="hs-foot" href="#/s/' + s.id + '">كل دروس المادة ' + I.left + "</a>" +
+      "</div></div>";
+  }
+
+  function homeView() {
+    var t = totals();
+    var rows = window.Store.leaderboard(null, 8);
+    var visitors = window.Store.visits();
+
+    return '<section class="hero"><div class="wrap">' +
+      '<div class="hero-inner">' +
+      "<div>" +
+      '<span class="eyebrow">' + I.book + " مراجعات الكلية · بالفيديو</span>" +
+      "<h1>المعهد العالي للدراسات المتطورة بالهرم</h1>" +
+      '<p class="hero-sub">الفرقة الرابعة — محاسبة</p>' +
+      '<p class="lede">منصة مراجعات وامتحانات المواد — شرح كل سؤال بالفيديو، وامتحان بيتصحح لوحده، ودرجتك بتتحفظ باسمك.</p>' +
+      '<form class="hero-search" id="heroSearch">' +
+      '<label class="search-field">' + I.search +
+      '<input id="heroSearchInput" type="search" placeholder="دوّر على درس أو سؤال…" autocomplete="off" /></label>' +
+      '<button class="btn" type="submit">بحث</button>' +
+      "</form>" +
+      "</div>" + heroStack() + "</div>" +
+      '<div class="stats">' +
+      '<div class="stat"><span class="k">' + ar(t.subjects) + '</span><span class="l">مادة</span></div>' +
+      '<div class="stat"><span class="k">' + ar(t.lessons) + '</span><span class="l">درس بالفيديو</span></div>' +
+      '<div class="stat"><span class="k">' + ar(t.questions) + '</span><span class="l">سؤال</span></div>' +
+      '<div class="stat"><span class="k" id="visitsNum">' + ar(visitors) + '</span><span class="l">زائر للمنصة</span></div>' +
+      "</div>" +
+      "</div></section>" +
+
+      '<div class="wrap"><div class="home-grid">' +
+      "<div>" +
+      '<div class="section-head"><h2>المواد</h2><span class="sub">اختار المادة وابدأ</span></div>' +
+      '<div class="subject-grid">' +
+      D.subjects.map(subjectCard).join("") +
+      "</div>" +
+      '<div class="soon-strip">باقي المواد هتنزل هنا واحدة واحدة</div>' +
+      "</div>" +
+
+      '<aside><div class="card" style="padding:18px">' +
+      '<div class="section-head" style="margin-bottom:10px"><h2 style="font-size:17px;display:flex;align-items:center;gap:8px">' +
+      '<span style="width:20px;height:20px;color:var(--gold)">' + I.trophy + "</span> لوحة الشرف</h2>" +
+      "</div>" +
+      '<div id="lbBox">' + leaderRows(rows, 8) + "</div>" +
+      "</div></aside>" +
+      "</div></div>";
+  }
+
+  function subjectView(id) {
+    var s = subjectById(id);
+    if (!s) return notFound();
+    var q = 0;
+    s.exams.forEach(function (e) { q += e.questions.length; });
+
+    var lessons = s.lessons.map(function (l, i) {
+      return '<a class="lesson-row" href="#/s/' + s.id + "/l/" + l.id + '">' +
+        '<span class="lesson-num">' + ar(i + 1) + "</span>" +
+        "<span><h4>" + esc(l.title) + "</h4>" +
+        '<span class="lr-meta">' + esc(l.range) + " · " + esc(l.duration) + (l.questions ? " · " + ar(l.questions) + " سؤال" : "") + "</span></span>" +
+        '<span class="lr-play">' + I.play + "</span>" +
+        "</a>";
+    }).join("");
+
+    var exams = s.exams.map(function (e) {
+      return '<a class="exam-card" href="#/s/' + s.id + "/e/" + e.id + '">' +
+        '<span class="badge">امتحان</span>' +
+        "<h4>" + esc(e.title) + "</h4>" +
+        '<div class="sc-meta">' + ar(e.questions.length) + " سؤال صح / غلط · تصحيح فوري</div>" +
+        '<div class="sc-foot"><span class="go">ابدأ الامتحان ' + I.left + "</span></div>" +
+        "</a>";
+    }).join("");
+
+    return '<div class="wrap">' +
+      '<div class="crumbs"><a href="#/">الرئيسية</a><span class="sep">/</span><span>' + esc(s.name) + "</span></div>" +
+      '<div class="page-head"><div>' +
+      "<h1>" + esc(s.name) + "</h1>" +
+      '<p class="ph-sub">' + esc(s.longDesc || s.desc) + "</p>" +
+      '<div class="chips">' +
+      '<span class="chip">' + I.film + ar(s.lessons.length) + " دروس</span>" +
+      '<span class="chip">' + I.check + ar(s.exams.length) + " امتحانات</span>" +
+      '<span class="chip">' + I.book + ar(q) + " سؤال</span>" +
+      "</div></div></div>" +
+
+      '<div class="section">' +
+      '<div class="section-head"><h2>الدروس</h2><span class="sub">' + ar(s.lessons.length) + " فيديو</span></div>" +
+      '<label class="search-field" style="max-width:420px">' + I.search +
+      '<input id="lessonFilter" type="search" placeholder="دوّر على درس في المادة…" autocomplete="off" /></label>' +
+      '<div class="lesson-list" id="lessonList">' + lessons + "</div>" +
+      "</div>" +
+
+      '<div class="section">' +
+      '<div class="section-head"><h2>الامتحانات</h2><span class="sub">تصحيح أوتوماتيك ودرجة بتتحفظ</span></div>' +
+      '<div class="exam-grid">' + exams + "</div>" +
+      "</div>" +
+      "</div>";
+  }
+
+  function lessonView(sid, lid) {
+    var s = subjectById(sid);
+    if (!s) return notFound();
+    var idx = -1;
+    s.lessons.forEach(function (l, i) { if (l.id === lid) idx = i; });
+    if (idx < 0) return notFound();
+    var l = s.lessons[idx];
+    var prev = s.lessons[idx - 1], next = s.lessons[idx + 1];
+
+    var player = l.youtube
+      ? '<div class="player"><iframe src="https://www.youtube.com/embed/' + esc(l.youtube) +
+        '?rel=0&modestbranding=1" title="' + esc(l.title) +
+        '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>'
+      : '<div class="player"><div class="ph"><span class="ph-chip">' + esc(l.duration) + '</span>' +
+        '<div class="ph-inner"><div class="ph-play">' + I.play + "</div>" +
+        '<div class="ph-title">' + esc(l.title) + "</div>" +
+        '<div class="ph-note">' + esc(l.range) + " — الفيديو هيتحط هنا أول ما يترفع على يوتيوب.</div>" +
+        "</div></div></div>";
+
+    var side = s.lessons.map(function (x, i) {
+      return '<a class="side-item' + (x.id === l.id ? " active" : "") + '" href="#/s/' + s.id + "/l/" + x.id + '">' +
+        '<span class="si-n">' + ar(i + 1) + "</span><span>" + esc(x.title) + "</span></a>";
+    }).join("");
+
+    var nav = '<div class="nav-pair">' +
+      (prev
+        ? '<a class="nav-btn" href="#/s/' + s.id + "/l/" + prev.id + '"><span style="width:16px;height:16px;color:var(--accent)">' + I.right + "</span>" +
+          '<span><span class="nb-l">الدرس السابق</span><span class="nb-t">' + esc(prev.title) + "</span></span></a>"
+        : '<span class="nav-btn disabled"><span style="width:16px;height:16px">' + I.right + '</span><span><span class="nb-l">الدرس السابق</span><span class="nb-t">مفيش</span></span></span>') +
+      (next
+        ? '<a class="nav-btn next" href="#/s/' + s.id + "/l/" + next.id + '"><span><span class="nb-l">الدرس التالي</span><span class="nb-t">' + esc(next.title) + "</span></span>" +
+          '<span style="width:16px;height:16px;color:var(--accent)">' + I.left + "</span></a>"
+        : '<a class="nav-btn next" href="#/s/' + s.id + '"><span><span class="nb-l">خلصت الجزء ده</span><span class="nb-t">امتحن نفسك</span></span>' +
+          '<span style="width:16px;height:16px;color:var(--accent)">' + I.left + "</span></a>") +
+      "</div>";
+
+    return '<div class="wrap">' +
+      '<div class="crumbs"><a href="#/">الرئيسية</a><span class="sep">/</span>' +
+      '<a href="#/s/' + s.id + '">' + esc(s.name) + '</a><span class="sep">/</span><span>' + esc(l.title) + "</span></div>" +
+      '<div class="lesson-grid">' +
+      "<div>" + player +
+      '<h1 class="lesson-title">' + esc(l.title) + "</h1>" +
+      '<p class="lesson-sub">' + esc(l.range) + " · " + esc(l.duration) + (l.questions ? " · " + ar(l.questions) + " سؤال" : "") + "</p>" +
+      nav + "</div>" +
+      '<aside class="card side-card"><h4>دروس ' + esc(s.name) + "</h4>" +
+      '<div class="side-list">' + side + "</div>" +
+      '<a class="btn ghost sm" style="width:100%;margin-top:14px" href="#/s/' + s.id + '">كل دروس المادة</a>' +
+      "</aside></div></div>";
+  }
+
+  /* ---------- exam ---------- */
+  var examRun = null;
+  var lastResult = null;
+
+  function examView(sid, eid) {
+    var s = subjectById(sid);
+    if (!s) return notFound();
+    var e = examById(s, eid);
+    if (!e) return notFound();
+    examRun = { s: s, e: e, answers: {}, submitted: false };
+    lastResult = null;
+
+    var qs = e.questions.map(function (q, i) {
+      return '<div class="q-card" data-q="' + i + '">' +
+        '<div class="q-head"><span class="q-num">سؤال ' + ar(q.n) + "</span></div>" +
+        '<div class="q-text">' + esc(q.text) + "</div>" +
+        '<div class="q-opts">' +
+        '<button class="opt" type="button" data-a="1">صح</button>' +
+        '<button class="opt" type="button" data-a="0">غلط</button>' +
+        "</div></div>";
+    }).join("");
+
+    return '<div class="wrap"><div class="exam-wrap">' +
+      '<div class="crumbs"><a href="#/">الرئيسية</a><span class="sep">/</span>' +
+      '<a href="#/s/' + s.id + '">' + esc(s.name) + '</a><span class="sep">/</span><span>' + esc(e.title) + "</span></div>" +
+      '<div class="page-head"><div><h1>' + esc(e.title) + "</h1>" +
+      '<p class="ph-sub">' + ar(e.questions.length) + " سؤال صح / غلط. جاوب اللي تعرفه، والباقي راجعه من الفيديو بعدين — التصحيح فوري.</p></div></div>" +
+      '<div class="exam-top"><div class="progress"><span id="progBar" style="width:0%"></span></div>' +
+      '<span class="progress-label" id="progLabel">٠ من ' + ar(e.questions.length) + "</span></div>" +
+      '<div id="questions">' + qs + "</div>" +
+      '<div class="exam-submit"><span class="es-l" id="submitHint">لسه مبدءتش</span>' +
+      '<button class="btn" id="submitExam" type="button">صحّح الامتحان</button></div>' +
+      "</div></div>";
+  }
+
+  function answerQuestion(card, val) {
+    if (!examRun || examRun.submitted) return;
+    var i = +card.getAttribute("data-q");
+    examRun.answers[i] = val;
+    card.classList.add("answered");
+    Array.prototype.forEach.call(card.querySelectorAll(".opt"), function (b) {
+      b.classList.toggle("on", +b.getAttribute("data-a") === val);
+    });
+    var total = examRun.e.questions.length;
+    var done = Object.keys(examRun.answers).length;
+    var bar = document.getElementById("progBar");
+    var label = document.getElementById("progLabel");
+    var hint = document.getElementById("submitHint");
+    if (bar) bar.style.width = (done / total) * 100 + "%";
+    if (label) label.textContent = ar(done) + " من " + ar(total);
+    if (hint) hint.textContent = done === total ? "جاوبت كل الأسئلة" : "فاضل " + ar(total - done) + " سؤال";
+  }
+
+  function submitExam() {
+    if (!examRun) return;
+    var e = examRun.e;
+    var total = e.questions.length;
+    var done = Object.keys(examRun.answers).length;
+    if (done < total) {
+      var ok = window.confirm("فاضل " + ar(total - done) + " سؤال مش مجاوب. تحب تصحح كده؟");
+      if (!ok) return;
+    }
+    var score = 0;
+    e.questions.forEach(function (q, i) {
+      var a = examRun.answers[i];
+      if (a === undefined) return;
+      if (a === (q.answer ? 1 : 0)) score++;
+    });
+    examRun.submitted = true;
+    lastResult = { score: score, total: total };
+
+    function persist() {
+      window.Store.saveScore({
+        name: window.Store.name,
+        subject: examRun.s.id,
+        subjectName: examRun.s.name,
+        exam: e.id,
+        examTitle: e.title,
+        score: score,
+        total: total
+      });
+      renderResult();
+    }
+
+    if (!window.Store.name) {
+      openNameModal({
+        onSave: persist,
+        onCancel: function () { renderResult(); }
+      });
+    } else {
+      persist();
+    }
+  }
+
+  function renderResult() {
+    var r = lastResult, e = examRun.e, s = examRun.s;
+    var pct = Math.round((r.score / r.total) * 100);
+    var msg = pct >= 90 ? "ماشاء الله، شغل ممتاز" : pct >= 75 ? "كويس جدًا، فاضل شوية صغيرة" : pct >= 50 ? "نص الطريق — راجع الفيديو تاني" : "مش مشكلة، اسمع الشرح مرة كمان وجرب تاني";
+    var wrong = [];
+    e.questions.forEach(function (q, i) {
+      var a = examRun.answers[i];
+      if (a === (q.answer ? 1 : 0)) return;
+      wrong.push({ q: q, mine: a });
+    });
+
+    var review = "";
+    if (wrong.length) {
+      review = '<div class="review"><div class="section-head"><h2 style="font-size:17px">اللي محتاج تراجعه (' + ar(wrong.length) + ")</h2></div>" +
+        wrong.map(function (w) {
+          return '<div class="review-item"><span class="rv-mark no">✕</span><div class="rv-body">' +
+            '<div class="rv-q">سؤال ' + ar(w.q.n) + " — " + esc(w.q.text) + "</div>" +
+            '<div class="rv-a">الإجابة الصح: <b>' + (w.q.answer ? "صح" : "غلط") + "</b>" +
+            (w.mine === undefined ? " · سيبتها فاضية" : "") +
+            (w.q.idea ? " · " + esc(w.q.idea) : "") + "</div>" +
+            (w.q.note ? '<div class="q-note">' + esc(w.q.note) + "</div>" : "") +
+            "</div></div>";
+        }).join("") + "</div>";
+    } else {
+      review = '<div class="review"><div class="empty" style="border-color:var(--accent-tint-2);background:var(--accent-tint);color:var(--accent)">كل الإجابات صح. تمام</div></div>';
+    }
+
+    app.innerHTML = '<div class="wrap"><div class="exam-wrap">' +
+      '<div class="card result-card">' +
+      '<div class="score-ring" style="--p:' + pct + '"><span class="sr-in"><span class="sr-big">' + ar(r.score) + '</span><span class="sr-of">من ' + ar(r.total) + "</span></span></div>" +
+      '<h2 class="result-title">' + msg + "</h2>" +
+      '<p class="result-sub">جاوبت ' + ar(r.score) + " من " + ar(r.total) + " في " + esc(e.title) +
+      (window.Store.name ? " · اتحفظت باسم " + esc(window.Store.name) : "") + "</p>" +
+      '<div class="result-actions">' +
+      '<a class="btn ghost" href="#/s/' + s.id + '">رجّع للمادة</a>' +
+      '<button class="btn" type="button" id="retryExam">أعد الامتحان</button>' +
+      "</div></div>" + review +
+      "</div></div>";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  /* ---------- search ---------- */
+  function searchView(q) {
+    q = (q || "").trim();
+    var norm = function (t) { return String(t || "").toLowerCase(); };
+    var rows = [];
+    D.subjects.forEach(function (s) {
+      if (norm(s.name).indexOf(norm(q)) >= 0 && q) {
+        rows.push({ t: s.name, s: "مادة · " + ar(s.lessons.length) + " دروس", href: "#/s/" + s.id, icon: I.book });
+      }
+      s.lessons.forEach(function (l) {
+        if (!q || norm(l.title).indexOf(norm(q)) >= 0 || norm(s.name).indexOf(norm(q)) >= 0) {
+          rows.push({ t: l.title, s: s.name + " · " + l.range, href: "#/s/" + s.id + "/l/" + l.id, icon: I.play });
+        }
+      });
+      s.exams.forEach(function (e) {
+        if (q && (norm(e.title).indexOf(norm(q)) >= 0)) {
+          rows.push({ t: e.title, s: s.name + " · " + ar(e.questions.length) + " سؤال", href: "#/s/" + s.id + "/e/" + e.id, icon: I.check });
+        }
+      });
+    });
+
+    var list = q
+      ? (rows.length
+        ? '<div class="search-results">' + rows.map(function (r) {
+            return '<a class="result-row" href="' + r.href + '"><span class="rr-icon">' + r.icon + "</span>" +
+              "<span><span class=\"rr-t\">" + esc(r.t) + '</span><span class="rr-s">' + esc(r.s) + "</span></span></a>";
+          }).join("") + "</div>"
+        : '<div class="empty" style="margin-top:16px">مفيش نتايج لـ «' + esc(q) + '». جرب كلمة تانية.</div>')
+      : '<div class="empty" style="margin-top:16px">اكتب اسم درس أو مادة فوق.</div>';
+
+    return '<div class="wrap">' +
+      '<div class="crumbs"><a href="#/">الرئيسية</a><span class="sep">/</span><span>بحث</span></div>' +
+      '<div class="page-head"><div><h1>دوّر في كل المواد</h1>' +
+      '<p class="ph-sub">اكتب أي حاجة من اسم الدرس أو المادة.</p></div></div>' +
+      '<form id="searchForm" style="margin-top:18px;max-width:560px">' +
+      '<label class="search-field">' + I.search +
+      '<input id="searchInput" type="search" placeholder="دوّر على درس أو سؤال…" value="' + esc(q) + '" autocomplete="off" /></label>' +
+      "</form>" + list + "</div>";
+  }
+
+  function notFound() {
+    return '<div class="wrap"><div class="empty" style="margin-top:40px">الصفحة دي مش موجودة. <a href="#/" style="color:var(--accent);font-weight:600">رجّع للرئيسية</a></div></div>';
+  }
+
+  /* ---------- router ---------- */
+  function parseHash() {
+    var h = (location.hash || "#/").replace(/^#/, "");
+    var parts = h.split("/").filter(Boolean);
+    return parts;
+  }
+
+  function render() {
+    var p = parseHash();
+    var html;
+    if (p.length === 0) html = homeView();
+    else if (p[0] === "search") html = searchView(decodeURIComponent(p[1] || ""));
+    else if (p[0] === "s" && p[1] && p[2] === "l" && p[3]) html = lessonView(p[1], p[3]);
+    else if (p[0] === "s" && p[1] && p[2] === "e" && p[3]) html = examView(p[1], p[3]);
+    else if (p[0] === "s" && p[1]) html = subjectView(p[1]);
+    else html = notFound();
+
+    app.innerHTML = html;
+    document.body.setAttribute("data-route", p.length ? p[0] : "home");
+    window.scrollTo(0, 0);
+    paintChip();
+    bind();
+    hydrate();
+  }
+
+  function hydrate() {
+    if (!document.getElementById("lbBox")) return;
+    window.Store.fetchLeaderboard(null, 8).then(function (rows) {
+      var box = document.getElementById("lbBox");
+      if (box) box.innerHTML = leaderRows(rows, 8);
+    }).catch(function () {});
+    window.Store.fetchVisits().then(function (n) {
+      var el = document.getElementById("visitsNum");
+      if (el) el.textContent = ar(n);
+    }).catch(function () {});
+  }
+
+  function bind() {
+    var heroForm = document.getElementById("heroSearch");
+    if (heroForm) {
+      heroForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var v = document.getElementById("heroSearchInput").value.trim();
+        location.hash = "#/search" + (v ? "/" + encodeURIComponent(v) : "");
+      });
+    }
+    var sForm = document.getElementById("searchForm");
+    if (sForm) {
+      sForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var v = document.getElementById("searchInput").value.trim();
+        location.hash = "#/search" + (v ? "/" + encodeURIComponent(v) : "");
+      });
+    }
+    var filter = document.getElementById("lessonFilter");
+    if (filter) {
+      filter.addEventListener("input", function () {
+        var v = filter.value.trim().toLowerCase();
+        Array.prototype.forEach.call(document.querySelectorAll("#lessonList .lesson-row"), function (row) {
+          row.style.display = !v || row.textContent.toLowerCase().indexOf(v) >= 0 ? "" : "none";
+        });
+      });
+    }
+    var sub = document.getElementById("submitExam");
+    if (sub) sub.addEventListener("click", submitExam);
+    var retry = document.getElementById("retryExam");
+    if (retry) {
+      retry.addEventListener("click", function () {
+        render();
+      });
+    }
+  }
+
+  document.addEventListener("click", function (ev) {
+    var opt = ev.target.closest ? ev.target.closest(".opt") : null;
+    if (opt) {
+      var card = opt.closest(".q-card");
+      if (card) answerQuestion(card, +opt.getAttribute("data-a"));
+      return;
+    }
+    if (ev.target.closest && ev.target.closest("#userChip")) {
+      openNameModal({});
+    }
+  });
+
+  window.addEventListener("hashchange", render);
+
+  /* boot */
+  window.Store.bumpVisits();
+  paintChip();
+  render();
+
+  if (!window.Store.name) {
+    setTimeout(function () {
+      if (!window.Store.name && !document.querySelector(".modal-backdrop")) openNameModal({});
+    }, 700);
+  }
+})();
