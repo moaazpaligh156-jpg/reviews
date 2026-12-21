@@ -287,11 +287,30 @@
       "<div>" + player +
       '<h1 class="lesson-title">' + esc(l.title) + "</h1>" +
       '<p class="lesson-sub">' + esc(l.range) + " · " + esc(l.duration) + (l.questions ? " · " + ar(l.questions) + " سؤال" : "") + "</p>" +
-      nav + "</div>" +
+      nav + qaBlock(l) + "</div>" +
       '<aside class="card side-card"><h4>دروس ' + esc(s.name) + "</h4>" +
       '<div class="side-list">' + side + "</div>" +
       '<a class="btn ghost sm" style="width:100%;margin-top:14px" href="#/s/' + s.id + '">كل دروس المادة</a>' +
       "</aside></div></div>";
+  }
+
+  /* ---------- أسئلة الطلبة + الأسئلة والأجوبة ---------- */
+  function qaBlock(l) {
+    var faq = (l.faq || []).filter(function (f) { return f && f.q && f.a; });
+    var faqHtml = faq.length
+      ? '<div class="faq"><h4>أسئلة وأجوبة</h4>' + faq.map(function (f) {
+          return '<div class="faq-item"><div class="faq-q">' + esc(f.q) + '</div><div class="faq-a">' + esc(f.a) + "</div></div>";
+        }).join("") + "</div>"
+      : "";
+
+    return '<section class="qa">' +
+      '<div class="qa-form">' +
+      "<h4>مش فاهم حاجة؟</h4>" +
+      '<p class="qa-sub">اكتب سؤالك هنا، وهنرد عليه تحت الفيديو ده عشان كل الناس تستفيد.</p>' +
+      '<textarea id="qaText" maxlength="600" rows="3" placeholder="اكتب سؤالك…"></textarea>' +
+      '<div class="qa-actions"><button class="btn" id="qaSend" type="button">ابعت السؤال</button>' +
+      '<span class="qa-msg" id="qaMsg" hidden></span></div>' +
+      "</div>" + faqHtml + "</section>";
   }
 
   /* ---------- exam ---------- */
@@ -516,6 +535,50 @@
     }).catch(function () {});
   }
 
+  function sendQuestion() {
+    var box = document.getElementById("qaText");
+    var msg = document.getElementById("qaMsg");
+    var btn = document.getElementById("qaSend");
+    if (!box || !msg) return;
+    var text = box.value.trim();
+    if (text.length < 3) {
+      msg.hidden = false;
+      msg.className = "qa-msg bad";
+      msg.textContent = "اكتب سؤالك الأول.";
+      box.focus();
+      return;
+    }
+    if (!window.Store.name) {
+      openNameModal({ required: true, onSave: function () { sendQuestion(); } });
+      return;
+    }
+    var s = subjectById(parseHash()[1]);
+    var l = null;
+    if (s) {
+      s.lessons.forEach(function (x) { if (location.hash.indexOf("/l/" + x.id) > -1) l = x; });
+    }
+    msg.hidden = false;
+    msg.className = "qa-msg";
+    msg.textContent = "بنبعت…";
+    if (btn) btn.disabled = true;
+    window.Store.askQuestion({
+      subject: s ? s.id : "",
+      subjectName: s ? s.name : "",
+      lesson: l ? l.id : "",
+      lessonTitle: l ? l.title : "",
+      text: text
+    }).then(function () {
+      box.value = "";
+      msg.className = "qa-msg ok";
+      msg.textContent = "وصلنا سؤالك، هنجاوب عليه قريب 🤍";
+      if (btn) btn.disabled = false;
+    }).catch(function () {
+      msg.className = "qa-msg bad";
+      msg.textContent = "مش عارفين نبعت دلوقتي. جرّب تاني بعد شوية.";
+      if (btn) btn.disabled = false;
+    });
+  }
+
   function bind() {
     var heroForm = document.getElementById("heroSearch");
     if (heroForm) {
@@ -540,6 +603,12 @@
         Array.prototype.forEach.call(document.querySelectorAll("#lessonList .lesson-row"), function (row) {
           row.style.display = !v || row.textContent.toLowerCase().indexOf(v) >= 0 ? "" : "none";
         });
+      });
+    }
+    var qaSend = document.getElementById("qaSend");
+    if (qaSend) {
+      qaSend.addEventListener("click", function () {
+        sendQuestion();
       });
     }
     var sub = document.getElementById("submitExam");
