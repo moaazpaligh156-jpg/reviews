@@ -70,6 +70,45 @@
       }
     },
 
+    /* ---------- محاولة الامتحان: مرة واحدة بس لكل اسم ---------- */
+    attemptId: function (examKey, name) {
+      return encodeURIComponent(examKey) + "__" + encodeURIComponent(String(name || "").trim());
+    },
+
+    /* المحاولة المحفوظة محليًا (لو موجودة) */
+    cachedAttempt: function (examKey, name) {
+      var id = Store.attemptId(examKey, name);
+      return (state.attempts && state.attempts[id]) || null;
+    },
+
+    /* بيرجّع Promise<محاولة|null> من السيرفر */
+    fetchAttempt: function (examKey, name) {
+      var id = Store.attemptId(examKey, name);
+      var d = remote();
+      if (!d) return Promise.resolve(Store.cachedAttempt(examKey, name));
+      return d.collection("attempts").doc(id).get().then(function (doc) {
+        if (!doc.exists) return null;
+        var data = doc.data();
+        state.attempts = state.attempts || {};
+        state.attempts[id] = data;
+        writeLocal(state);
+        return data;
+      }).catch(function () { return Store.cachedAttempt(examKey, name); });
+    },
+
+    /* بيسجل المحاولة. لو موجودة قبل كده السيرفر بيرفض (rules: create بس) */
+    saveAttempt: function (examKey, payload) {
+      var id = Store.attemptId(examKey, payload.name);
+      var row = Object.assign({ examKey: examKey }, payload);
+      state.attempts = state.attempts || {};
+      state.attempts[id] = row;
+      writeLocal(state);
+      var d = remote();
+      if (!d) return Promise.resolve(row);
+      var body = Object.assign({}, row, { at: window.firebase.firestore.FieldValue.serverTimestamp() });
+      return d.collection("attempts").doc(id).set(body);
+    },
+
     /* بيرجّع Promise بعد ما السؤال يتحفظ في Firestore */
     askQuestion: function (q) {
       var d = remote();
