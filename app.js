@@ -609,7 +609,7 @@
             (w.q.idea ? " · " + esc(w.q.idea) : "") + "</div>" +
             (w.q.note ? '<div class="q-note">' + esc(w.q.note) + "</div>" : "") +
             (function () {
-              if (s.id !== "adv-accounting") return "";
+              if (s.id !== "adv-accounting" || w.q.n == null) return "";
               var t = timingFor(s, e.lessonId, w.q.n);
               if (t == null || !e.lessonId) return "";
               return '<a class="rv-watch" href="#/s/' + s.id + "/l/" + e.lessonId + "/t/" + Math.round(t) + '">' +
