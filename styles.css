@@ -553,3 +553,8 @@ main{min-height:60vh;padding-bottom:56px}
 .fr-t { font-weight: 700; font-size: 14.5px; }
 .fr-s { font-size: 12px; color: var(--muted, #8fa3a5); }
 .fr-dl { font-size: 13px; color: var(--accent, #35d3a3); font-weight: 700; }
+
+/* اختيار من متعدد */
+.q-opts.mcq { flex-wrap: wrap; }
+.q-opts.mcq .opt { flex: 1 1 calc(50% - 6px); min-width: 140px; text-align: center; }
+@media (max-width: 620px) { .q-opts.mcq .opt { flex: 1 1 100%; } }
