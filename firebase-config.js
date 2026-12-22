@@ -1,4 +1,4 @@
-/* إعدادات Firebase — مشروع MP Reviews (حساب moaazpaligh156@gmail.com) */
+/* إعدادات Firebase — مشروع MP Reviews */
 window.FIREBASE = {
   apiKey: "AIzaSyBsHh68prtmCMCsh-adCjTReadje79Cfw4",
   authDomain: "mp-reviews-5778b.firebaseapp.com",
