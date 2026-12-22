@@ -13,7 +13,7 @@
 <meta property="og:description" content="منصة مراجعات وامتحانات المواد — الفرقة الرابعة محاسبة." />
 <meta property="og:type" content="website" />
 <meta name="theme-color" content="#0d6b57" />
-<link rel="stylesheet" href="styles.css" />
+<link rel="stylesheet" href="styles.css?v=mxym9o8q" />
 </head>
 <body>
 
@@ -53,11 +53,36 @@
 
 <div id="modal-root"></div>
 
-<script src="data.js"></script>
-<script src="firebase-config.js"></script>
+<script src="data.js?v=mxym9o8q"></script>
+<script src="firebase-config.js?v=mxym9o8q"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="store.js"></script>
-<script src="app.js"></script>
+<script src="store.js?v=mxym9o8q"></script>
+<script src="app.js?v=mxym9o8q"></script>
+<script>window.ASSET_V = "mxym9o8q";</script>
+<script>
+(function () {
+  var V = window.ASSET_V;
+  var busy = false;
+  function check() {
+    if (busy) return;
+    busy = true;
+    fetch("index.html?_=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.text(); })
+      .then(function (t) {
+        var m = t.match(/window\.ASSET_V = "([^"]+)"/);
+        if (m && m[1] && m[1] !== V) {
+          var u = location.href.replace(/([?&])uv=[^&]*/g, "$1").replace(/[?&]$/, "");
+          location.replace(u + (u.indexOf("?") > -1 ? "&" : "?") + "uv=" + m[1]);
+        }
+      })
+      .catch(function () {})
+      .then(function () { busy = false; });
+  }
+  setInterval(check, 60000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) check(); });
+  window.addEventListener("load", function () { setTimeout(check, 4000); });
+})();
+</script>
 </body>
 </html>
