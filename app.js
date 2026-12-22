@@ -360,7 +360,7 @@
       : "";
 
     var shareUrl = "https://wa.me/?text=" + encodeURIComponent(l.title + " — " + s.name + "\n" +
-      "https://mp-reviews.netlify.app/#/s/" + s.id + "/l/" + l.id);
+      "https://moaazpaligh156-jpg.github.io/reviews/#/s/" + s.id + "/l/" + l.id);
     var share = '<div class="lesson-tools"><a class="btn ghost sm" href="' + shareUrl + '" target="_blank" rel="noopener">' +
       I.share + " شارك الدرس</a></div>";
 
