@@ -420,6 +420,30 @@
 
   function examKeyOf(sid, eid) { return sid + "/" + eid; }
 
+  function shuffleArr(a) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  /* بيجهّز نسخة العرض: ترتيب عشوائي للأسئلة والاختيارات، والإجابة الصح بتتحرك معاها */
+  function buildExamView(e) {
+    var items = e.questions.slice();
+    if (e.shuffle) items = shuffleArr(items);
+    return items.map(function (q) {
+      if (q.type === "mcq") {
+        var opts = (q.options || []).map(function (t, i) { return { t: t, ok: i === q.answerIdx }; });
+        if (e.shuffle) opts = shuffleArr(opts);
+        var correct = 0;
+        opts.forEach(function (o, i) { if (o.ok) correct = i; });
+        return { q: q, opts: opts, correct: correct };
+      }
+      return { q: q, correct: q.answer ? 1 : 0 };
+    });
+  }
+
   function examView(sid, eid) {
     var s = subjectById(sid);
     if (!s) return notFound();
@@ -450,24 +474,29 @@
         '<div class="empty">بنتأكد من درجتك…</div></div></div>';
     }
 
-    examRun = { s: s, e: e, answers: {}, submitted: false };
+    var hasMcq = e.questions.some(function (q) { return q.type === "mcq"; });
+    var view = buildExamView(e);
+    examRun = { s: s, e: e, view: view, answers: {}, submitted: false };
     lastResult = null;
 
-    var qs = e.questions.map(function (q, i) {
+    var qs = view.map(function (item, i) {
+      var opts = item.q.type === "mcq"
+        ? item.opts.map(function (o, oi) {
+            return '<button class="opt" type="button" data-a="' + oi + '">' + esc(o.t) + "</button>";
+          }).join("")
+        : '<button class="opt" type="button" data-a="1">صح</button>' +
+          '<button class="opt" type="button" data-a="0">غلط</button>';
       return '<div class="q-card" data-q="' + i + '">' +
-        '<div class="q-head"><span class="q-num">سؤال ' + ar(q.n) + "</span></div>" +
-        '<div class="q-text">' + esc(q.text) + "</div>" +
-        '<div class="q-opts">' +
-        '<button class="opt" type="button" data-a="1">صح</button>' +
-        '<button class="opt" type="button" data-a="0">غلط</button>' +
-        "</div></div>";
+        '<div class="q-head"><span class="q-num">سؤال ' + ar(i + 1) + "</span></div>" +
+        '<div class="q-text">' + esc(item.q.text) + "</div>" +
+        '<div class="q-opts' + (item.q.type === "mcq" ? " mcq" : "") + '">' + opts + "</div></div>";
     }).join("");
 
     return '<div class="wrap"><div class="exam-wrap">' +
       '<div class="crumbs"><a href="#/">الرئيسية</a><span class="sep">/</span>' +
       '<a href="#/s/' + s.id + '">' + esc(s.name) + '</a><span class="sep">/</span><span>' + esc(e.title) + "</span></div>" +
       '<div class="page-head"><div><h1>' + esc(e.title) + "</h1>" +
-      '<p class="ph-sub">' + ar(e.questions.length) + " سؤال صح / غلط. جاوب اللي تعرفه، والباقي راجعه من الفيديو بعدين — التصحيح فوري.</p></div></div>" +
+      '<p class="ph-sub">' + ar(e.questions.length) + (hasMcq ? " سؤال (صح/غلط واختيار من متعدد)" : " سؤال صح / غلط") + ". جاوب اللي تعرفه، والباقي راجعه من الفيديو بعدين — التصحيح فوري.</p></div></div>" +
       '<div class="exam-top"><div class="progress"><span id="progBar" style="width:0%"></span></div>' +
       '<span class="progress-label" id="progLabel">٠ من ' + ar(e.questions.length) + "</span></div>" +
       '<div id="questions">' + qs + "</div>" +
@@ -484,7 +513,7 @@
     Array.prototype.forEach.call(card.querySelectorAll(".opt"), function (b) {
       b.classList.toggle("on", +b.getAttribute("data-a") === val);
     });
-    var total = examRun.e.questions.length;
+    var total = examRun.view.length;
     var done = Object.keys(examRun.answers).length;
     var bar = document.getElementById("progBar");
     var label = document.getElementById("progLabel");
@@ -497,17 +526,17 @@
   function submitExam() {
     if (!examRun) return;
     var e = examRun.e;
-    var total = e.questions.length;
+    var total = examRun.view.length;
     var done = Object.keys(examRun.answers).length;
     if (done < total) {
       var ok = window.confirm("فاضل " + ar(total - done) + " سؤال مش مجاوب. تحب تصحح كده؟");
       if (!ok) return;
     }
     var score = 0;
-    e.questions.forEach(function (q, i) {
+    examRun.view.forEach(function (item, i) {
       var a = examRun.answers[i];
       if (a === undefined) return;
-      if (a === (q.answer ? 1 : 0)) score++;
+      if (a === item.correct) score++;
     });
     examRun.submitted = true;
     lastResult = { score: score, total: total };
@@ -545,15 +574,28 @@
     }
   }
 
+  function correctText(w) {
+    if (w.q.type === "mcq" && w.item && w.item.opts) {
+      return w.item.opts[w.item.correct] ? w.item.opts[w.item.correct].t : "";
+    }
+    return w.q.answer ? "صح" : "غلط";
+  }
+  function mineText(w) {
+    if (w.q.type === "mcq" && w.item && w.item.opts) {
+      return w.item.opts[w.mine] ? w.item.opts[w.mine].t : "";
+    }
+    return w.mine ? "صح" : "غلط";
+  }
+
   function renderResult() {
     var r = lastResult, e = examRun.e, s = examRun.s;
     var pct = Math.round((r.score / r.total) * 100);
     var msg = pct >= 90 ? "ماشاء الله، شغل ممتاز" : pct >= 75 ? "كويس جدًا، فاضل شوية صغيرة" : pct >= 50 ? "نص الطريق — راجع الفيديو تاني" : "مش مشكلة، اسمع الشرح مرة كمان وجرب تاني";
     var wrong = [];
-    e.questions.forEach(function (q, i) {
+    (examRun.view || []).forEach(function (item, i) {
       var a = examRun.answers[i];
-      if (a === (q.answer ? 1 : 0)) return;
-      wrong.push({ q: q, mine: a });
+      if (a === item.correct) return;
+      wrong.push({ q: item.q, mine: a, item: item });
     });
 
     var review = "";
@@ -562,11 +604,12 @@
         wrong.map(function (w) {
           return '<div class="review-item"><span class="rv-mark no">✕</span><div class="rv-body">' +
             '<div class="rv-q">سؤال ' + ar(w.q.n) + " — " + esc(w.q.text) + "</div>" +
-            '<div class="rv-a">الإجابة الصح: <b>' + (w.q.answer ? "صح" : "غلط") + "</b>" +
-            (w.mine === undefined ? " · سيبتها فاضية" : "") +
+            '<div class="rv-a">الإجابة الصح: <b>' + esc(correctText(w)) + "</b>" +
+            (w.mine === undefined ? " · سيبتها فاضية" : " · إجابتك: " + esc(mineText(w))) +
             (w.q.idea ? " · " + esc(w.q.idea) : "") + "</div>" +
             (w.q.note ? '<div class="q-note">' + esc(w.q.note) + "</div>" : "") +
             (function () {
+              if (s.id !== "adv-accounting") return "";
               var t = timingFor(s, e.lessonId, w.q.n);
               if (t == null || !e.lessonId) return "";
               return '<a class="rv-watch" href="#/s/' + s.id + "/l/" + e.lessonId + "/t/" + Math.round(t) + '">' +
