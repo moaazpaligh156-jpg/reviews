@@ -558,7 +558,7 @@ window.SITE = {
      "range": "أسئلة ١١ – ٢٠",
      "duration": "7:02",
      "questions": 10,
-     "youtube": "",
+     "youtube": "1eQQEC1Xn34",
      "faq": []
     },
     {
@@ -567,7 +567,7 @@ window.SITE = {
      "range": "أسئلة ٢١ – ٣٠",
      "duration": "6:53",
      "questions": 10,
-     "youtube": "",
+     "youtube": "_HMJimaqiGw",
      "faq": []
     },
     {
@@ -576,7 +576,7 @@ window.SITE = {
      "range": "أسئلة ٣١ – ٤٠",
      "duration": "6:31",
      "questions": 10,
-     "youtube": "",
+     "youtube": "qq1sTSYpVbo",
      "faq": []
     },
     {
@@ -585,7 +585,7 @@ window.SITE = {
      "range": "أسئلة ٤١ – ٥٠",
      "duration": "6:01",
      "questions": 10,
-     "youtube": "",
+     "youtube": "Xr3yKGt497M",
      "faq": []
     },
     {
@@ -594,7 +594,7 @@ window.SITE = {
      "range": "أسئلة ٥١ – ٦٠",
      "duration": "7:00",
      "questions": 10,
-     "youtube": "",
+     "youtube": "IG14L3nK2N0",
      "faq": []
     },
     {
@@ -603,7 +603,7 @@ window.SITE = {
      "range": "أسئلة ٦١ – ٧٠",
      "duration": "6:35",
      "questions": 10,
-     "youtube": "",
+     "youtube": "ESUsos7EjgU",
      "faq": []
     },
     {
@@ -612,7 +612,7 @@ window.SITE = {
      "range": "أسئلة ٧١ – ٧٥",
      "duration": "3:33",
      "questions": 5,
-     "youtube": "",
+     "youtube": "ZxhiUzyJ_10",
      "faq": []
     }
    ],
