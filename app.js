@@ -170,7 +170,7 @@
       '<div class="sc-top">' +
       '<span class="sc-icon">' + esc(s.letter || s.name.charAt(0)) + "</span>" +
       "<div><h3>" + esc(s.name) + "</h3>" +
-      '<div class="sc-meta">' + ar(s.lessons.length) + " دروس" +
+      '<div class="sc-meta">' + (s.lessons.length === 1 ? "درس واحد" : ar(s.lessons.length) + " دروس") +
       (s.exams.length ? " · " + ar(s.exams.length) + " امتحان" : "") + "</div></div>" +
       "</div>" +
       '<p class="sc-desc">' + esc(s.desc) + "</p>" +
@@ -260,7 +260,7 @@
       "<h1>" + esc(s.name) + "</h1>" +
       '<p class="ph-sub">' + esc(s.longDesc || s.desc) + "</p>" +
       '<div class="chips">' +
-      '<span class="chip">' + I.film + ar(s.lessons.length) + " دروس</span>" +
+      '<span class="chip">' + I.film + (s.lessons.length === 1 ? "درس واحد" : ar(s.lessons.length) + " دروس") + "</span>" +
       (s.exams.length ? '<span class="chip">' + I.check + ar(s.exams.length) + " امتحانات</span>" : "") +
       (q ? '<span class="chip">' + I.book + ar(q) + " سؤال</span>" : "") +
       "</div></div></div>" +
