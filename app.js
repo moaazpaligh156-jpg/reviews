@@ -318,10 +318,11 @@
 
     var base = "https://www.youtube.com/embed/" + esc(l.youtube) + "?rel=0&modestbranding=1";
     var startAt = Math.max(0, Math.round(startSec || 0));
-    var videoSrc = l.video || (/^https?:\/\/[^\s]+\.(mp4|webm|m4v|mov)$/i.test(l.youtube || "") ? l.youtube : "");
+    var ytId = l.youtube && !/^https?:\/\/[^\s]+\.(mp4|webm|m4v|mov)$/i.test(l.youtube) ? l.youtube : "";
+    var videoSrc = ytId ? "" : (l.video || "");
     var player = videoSrc
       ? '<div class="player"><video id="mpVideo" controls playsinline preload="metadata" src="' + esc(videoSrc) + '"></video></div>'
-      : l.youtube
+      : ytId
       ? '<div class="player"><iframe id="ytPlayer" data-base="' + base + '" src="' + base + (startAt ? "&start=" + startAt : "") +
         '" title="' + esc(l.title) +
         '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>'

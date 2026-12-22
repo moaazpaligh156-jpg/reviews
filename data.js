@@ -549,7 +549,6 @@ window.SITE = {
      "range": "أسئلة ١ – ١٠",
      "duration": "6:08",
      "questions": 10,
-     "video": "https://mp-reviews.netlify.app/videos/part1.mp4",
      "youtube": "",
      "faq": []
     },
@@ -559,7 +558,6 @@ window.SITE = {
      "range": "أسئلة ١١ – ٢٠",
      "duration": "7:02",
      "questions": 10,
-     "video": "https://mp-reviews.netlify.app/videos/part2.mp4",
      "youtube": "",
      "faq": []
     },
@@ -569,7 +567,6 @@ window.SITE = {
      "range": "أسئلة ٢١ – ٣٠",
      "duration": "6:53",
      "questions": 10,
-     "video": "https://mp-reviews.netlify.app/videos/part3.mp4",
      "youtube": "",
      "faq": []
     },
@@ -579,7 +576,6 @@ window.SITE = {
      "range": "أسئلة ٣١ – ٤٠",
      "duration": "6:31",
      "questions": 10,
-     "video": "https://mp-reviews.netlify.app/videos/part4.mp4",
      "youtube": "",
      "faq": []
     },
@@ -589,7 +585,6 @@ window.SITE = {
      "range": "أسئلة ٤١ – ٥٠",
      "duration": "6:01",
      "questions": 10,
-     "video": "https://mp-reviews.netlify.app/videos/part5.mp4",
      "youtube": "",
      "faq": []
     },
@@ -599,7 +594,6 @@ window.SITE = {
      "range": "أسئلة ٥١ – ٦٠",
      "duration": "7:00",
      "questions": 10,
-     "video": "https://mp-reviews.netlify.app/videos/part6.mp4",
      "youtube": "",
      "faq": []
     },
@@ -609,7 +603,6 @@ window.SITE = {
      "range": "أسئلة ٦١ – ٧٠",
      "duration": "6:35",
      "questions": 10,
-     "video": "https://mp-reviews.netlify.app/videos/part7.mp4",
      "youtube": "",
      "faq": []
     },
@@ -619,7 +612,6 @@ window.SITE = {
      "range": "أسئلة ٧١ – ٧٥",
      "duration": "3:33",
      "questions": 5,
-     "video": "https://mp-reviews.netlify.app/videos/part8.mp4",
      "youtube": "",
      "faq": []
     }
