@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>منصة المراجعات | المعهد العالي للدراسات المتطورة بالهرم</title>
+<meta name="description" content="منصة مراجعات وامتحانات المواد — المعهد العالي للدراسات المتطورة بالهرم، الفرقة الرابعة محاسبة." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d6b57'/%3E%3Ctext x='32' y='45' font-size='38' text-anchor='middle' fill='white' font-family='sans-serif'%3Eم%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+<meta property="og:title" content="منصة المراجعات — المعهد العالي للدراسات المتطورة بالهرم" />
+<meta property="og:description" content="منصة مراجعات وامتحانات المواد — الفرقة الرابعة محاسبة." />
+<meta property="og:type" content="website" />
+<meta name="theme-color" content="#0d6b57" />
+<link rel="stylesheet" href="styles.css?v=my0b3zwb" />
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="#/">
+      <span class="brand-mark">م</span>
+      <span class="brand-text">
+        <span class="brand-name">منصة المراجعات</span>
+        <span class="brand-credit">إعداد <b>MP</b></span>
+      </span>
+    </a>
+
+    <div class="header-actions">
+      <a class="icon-btn" href="#/search" aria-label="بحث">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>
+      </a>
+      <button class="user-chip" id="userChip" type="button"></button>
+    </div>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark sm">م</span>
+      <div>
+        <div class="footer-name">منصة المراجعات</div>
+        <div class="brand-credit">إعداد <b>MP</b></div>
+      </div>
+    </div>
+    <div class="footer-note">أسئلة المراجعات من ملازم الكلية · الشرح كله فيديو</div>
+  </div>
+</footer>
+
+<div id="modal-root"></div>
+
+<script src="data.js?v=my0b3zwb"></script>
+<script src="firebase-config.js?v=my0b3zwb"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="store.js?v=my0b3zwb"></script>
+<script src="app.js?v=my0b3zwb"></script>
+<script>window.ASSET_V = "my0b3zwb";</script>
+<script>
+(function () {
+  var V = window.ASSET_V;
+  var busy = false;
+  function check() {
+    if (busy) return;
+    busy = true;
+    fetch("index.html?_=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.text(); })
+      .then(function (t) {
+        var m = t.match(/window\.ASSET_V = "([^"]+)"/);
+        if (m && m[1] && m[1] !== V) {
+          var u = location.href.replace(/([?&])uv=[^&]*/g, "$1").replace(/[?&]$/, "");
+          location.replace(u + (u.indexOf("?") > -1 ? "&" : "?") + "uv=" + m[1]);
+        }
+      })
+      .catch(function () {})
+      .then(function () { busy = false; });
+  }
+  setInterval(check, 60000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) check(); });
+  window.addEventListener("load", function () { setTimeout(check, 4000); });
+})();
+</script>
+</body>
+</html>

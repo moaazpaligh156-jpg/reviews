@@ -172,7 +172,7 @@ main{min-height:60vh;padding-bottom:56px}
 .mini-lb-title .dot{width:7px;height:7px;border-radius:50%;background:var(--gold)}
 
 /* stats */
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:22px}
 .stat{
   background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);
   padding:14px 16px;display:flex;flex-direction:column;gap:2px;
