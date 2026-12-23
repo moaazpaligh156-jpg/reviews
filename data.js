@@ -186,7 +186,7 @@ window.SITE = {
      "solved": true,
      "title": "مثال 6 — توزيع الأرباح والخسائر بين الشركاء",
      "range": "مثال ٦",
-     "duration": "٧:١٩",
+     "duration": "٥:١٨",
      "questions": 0,
      "youtube": "ltEEKzENf5c",
      "faq": []
