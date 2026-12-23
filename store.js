@@ -192,22 +192,12 @@
         .catch(function () { return state.visits || 0; });
     },
 
-    /* عدد الطلاب المسجلين: أسماء مختلفة، من غير أسماء التجربة */
+    /* عدد الطلاب المسجلين: رقم تجميعي من stats/students (مفيش قراءة لأسماء الطلبة) */
     fetchStudentsCount: function () {
       var d = remote();
       if (!d) return Promise.resolve(0);
-      var SKIP = ["تجربة", "تجريبي", "زائر", "test", "testing", "مسجل", "اسم"];
-      return d.collection("students").get()
-        .then(function (snap) {
-          var seen = {}, n = 0;
-          snap.forEach(function (doc) {
-            var nm = String(((doc.data() || {}).name) || "").replace(/\s+/g, " ").trim().toLowerCase();
-            if (!nm || SKIP.indexOf(nm) > -1 || seen[nm]) return;
-            seen[nm] = 1;
-            n++;
-          });
-          return n;
-        })
+      return d.collection("stats").doc("students").get()
+        .then(function (doc) { return doc.exists ? (doc.data().count || 0) : 0; })
         .catch(function () { return 0; });
     },
 
