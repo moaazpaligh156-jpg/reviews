@@ -217,6 +217,7 @@
       '<div class="stat"><span class="k">' + ar(t.lessons) + '</span><span class="l">درس بالفيديو</span></div>' +
       '<div class="stat"><span class="k">' + ar(t.questions) + '</span><span class="l">سؤال</span></div>' +
       '<div class="stat"><span class="k" id="visitsNum">' + ar(visitors) + '</span><span class="l">زائر للمنصة</span></div>' +
+      '<div class="stat"><span class="k" id="studentsNum">—</span><span class="l">عدد الطلاب المسجلين</span></div>' +
       "</div>" +
 
       '<div class="section">' +
@@ -726,6 +727,10 @@
     }).catch(function () {});
     window.Store.fetchVisits().then(function (n) {
       var el = document.getElementById("visitsNum");
+      if (el) el.textContent = ar(n);
+    }).catch(function () {});
+    window.Store.fetchStudentsCount().then(function (n) {
+      var el = document.getElementById("studentsNum");
       if (el) el.textContent = ar(n);
     }).catch(function () {});
   }
