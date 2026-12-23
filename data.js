@@ -170,6 +170,26 @@ window.SITE = {
      "questions": 0,
      "youtube": "dphzsP6AgFo",
      "faq": []
+    },
+    {
+     "id": "m4",
+     "solved": true,
+     "title": "مثال 5 — تكوين شركة تضامن وانضمام الشركاء",
+     "range": "مثال ٥",
+     "duration": "٨:٠٨",
+     "questions": 0,
+     "youtube": "KV12Z6EBGr8",
+     "faq": []
+    },
+    {
+     "id": "m5",
+     "solved": true,
+     "title": "مثال 6 — توزيع الأرباح والخسائر بين الشركاء",
+     "range": "مثال ٦",
+     "duration": "٧:١٩",
+     "questions": 0,
+     "youtube": "Y9AlECKsmd8",
+     "faq": []
     }
    ],
    "exams": [
