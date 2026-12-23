@@ -188,7 +188,7 @@ window.SITE = {
      "range": "مثال ٦",
      "duration": "٧:١٩",
      "questions": 0,
-     "youtube": "Y9AlECKsmd8",
+     "youtube": "ltEEKzENf5c",
      "faq": []
     }
    ],
