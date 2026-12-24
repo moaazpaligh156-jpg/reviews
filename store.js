@@ -28,8 +28,7 @@
 
   /* سجل الزيارات: مستند لكل زيارة فيها الاسم والوقت (للإحصاء بس) */
   function logVisit(name) {
-    var n = String(name || "").trim().slice(0, 40);
-    if (!n) return;
+    var n = String(name || "").trim().slice(0, 40) || "زائر";
     var d = remote();
     if (!d) return;
     try {
