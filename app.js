@@ -193,6 +193,16 @@
       '<span class="lc-go">' + I.left + "</span></a>";
   }
 
+  function noticeBox(s) {
+    if (!s || !s.notice) return "";
+    var n = s.notice;
+    var lines = n.lines || [];
+    return '<div class="exam-notice">' +
+      '<div class="en-head">' + I.book + "<b>" + esc(n.title || "شكل الامتحان") + "</b></div>" +
+      '<ul class="en-list">' + lines.map(function (l) { return "<li>" + esc(l) + "</li>"; }).join("") + "</ul>" +
+      "</div>";
+  }
+
   function homeView() {
     var t = totals();
     var rows = window.Store.leaderboard(null, 8);
@@ -208,6 +218,7 @@
       "</div></section>" +
 
       '<div class="wrap">' +
+      noticeBox(subjectById("adv-accounting")) +
       lastCard() +
       '<div class="section-head subjects-head"><h2>المواد</h2><span class="sub">دوس على المادة تفتح لك فيديوهاتها</span></div>' +
       '<div class="subject-grid">' + D.subjects.map(subjectCard).join("") + "</div>" +
@@ -265,6 +276,8 @@
       (s.exams.length ? '<span class="chip">' + I.check + ar(s.exams.length) + " امتحانات</span>" : "") +
       (q ? '<span class="chip">' + I.book + ar(q) + " سؤال</span>" : "") +
       "</div></div></div>" +
+
+      noticeBox(s) +
 
       ((s.files && s.files.length)
         ? '<div class="section"><div class="section-head"><h2>ملازم ومذكرات</h2><span class="sub">' + ar(s.files.length) + " ملف</span></div>" +

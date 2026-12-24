@@ -559,3 +559,12 @@ main{min-height:60vh;padding-bottom:56px}
 .q-opts.mcq { flex-wrap: wrap; }
 .q-opts.mcq .opt { flex: 1 1 calc(50% - 6px); min-width: 140px; text-align: center; }
 @media (max-width: 620px) { .q-opts.mcq .opt { flex: 1 1 100%; } }
+
+/* تنبيه شكل الامتحان */
+.exam-notice { display: flex; flex-direction: column; gap: 8px; margin: 16px 0 6px; padding: 14px 16px;
+  border-radius: 16px; border: 1px solid var(--accent-tint-2); background: var(--accent-tint); }
+.exam-notice .en-head { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--accent-2); }
+.exam-notice .en-head svg { width: 18px; height: 18px; flex: 0 0 auto; }
+.exam-notice .en-list { margin: 0; padding-inline-start: 20px; display: grid; gap: 4px; font-size: 14.5px; color: var(--ink); }
+.exam-notice .en-list li { line-height: 1.75; }
+@media (max-width: 620px) { .exam-notice { padding: 12px 14px; } .exam-notice .en-list { font-size: 14px; } }
