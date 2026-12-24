@@ -26,6 +26,20 @@
     } catch (e) { return null; }
   }
 
+  /* سجل الزيارات: مستند لكل زيارة فيها الاسم والوقت (للإحصاء بس) */
+  function logVisit(name) {
+    var n = String(name || "").trim().slice(0, 40);
+    if (!n) return;
+    var d = remote();
+    if (!d) return;
+    try {
+      d.collection("visits").add({
+        name: n,
+        at: window.firebase.firestore.FieldValue.serverTimestamp()
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
   var Store = {
     get name() { return state.name; },
     get isRemote() { return !!remote(); },
@@ -40,6 +54,7 @@
             name: state.name,
             at: window.firebase.firestore.FieldValue.serverTimestamp()
           }).catch(function () {});
+          logVisit(state.name);
         } catch (e) {}
       }
     },
@@ -171,6 +186,7 @@
         try { sessionStorage.setItem(SESSION, "1"); } catch (e) {}
         state.visits = (state.visits || 0) + 1;
         writeLocal(state);
+        logVisit(state.name);
         var d = remote();
         if (d) {
           try {
