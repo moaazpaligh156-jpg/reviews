@@ -250,7 +250,7 @@
       return '<a class="exam-card" href="#/s/' + s.id + "/e/" + e.id + '">' +
         '<span class="badge">امتحان</span>' +
         "<h4>" + esc(e.title) + "</h4>" +
-        '<div class="sc-meta">' + ar(e.questions.length) + " سؤال صح / غلط · تصحيح فوري</div>" +
+        '<div class="sc-meta">' + ar(e.questions.length) + examKind(e) + " · تصحيح فوري</div>" +
         '<div class="sc-foot"><span class="go">ابدأ الامتحان ' + I.left + "</span></div>" +
         "</a>";
     }).join("");
@@ -423,6 +423,15 @@
 
   var checkedAttempts = {};
 
+  function examKind(e) {
+    var qs = e.questions || [];
+    var hasMcq = qs.some(function (q) { return q.type === "mcq"; });
+    var hasTf = qs.some(function (q) { return q.type !== "mcq"; });
+    if (hasMcq && hasTf) return " سؤال (صح/غلط واختيار من متعدد)";
+    if (hasMcq) return " سؤال اختيار من متعدد";
+    return " سؤال صح / غلط";
+  }
+
   function examKeyOf(sid, eid) { return sid + "/" + eid; }
 
   function shuffleArr(a) {
@@ -501,7 +510,7 @@
       '<div class="crumbs"><a href="#/">الرئيسية</a><span class="sep">/</span>' +
       '<a href="#/s/' + s.id + '">' + esc(s.name) + '</a><span class="sep">/</span><span>' + esc(e.title) + "</span></div>" +
       '<div class="page-head"><div><h1>' + esc(e.title) + "</h1>" +
-      '<p class="ph-sub">' + ar(e.questions.length) + (hasMcq ? " سؤال (صح/غلط واختيار من متعدد)" : " سؤال صح / غلط") + ". جاوب اللي تعرفه، والباقي راجعه من الفيديو بعدين — التصحيح فوري.</p></div></div>" +
+      '<p class="ph-sub">' + ar(e.questions.length) + examKind(e) + ". جاوب اللي تعرفه، والباقي راجعه من الفيديو بعدين — التصحيح فوري.</p></div></div>" +
       '<div class="exam-top"><div class="progress"><span id="progBar" style="width:0%"></span></div>' +
       '<span class="progress-label" id="progLabel">٠ من ' + ar(e.questions.length) + "</span></div>" +
       '<div id="questions">' + qs + "</div>" +
