@@ -3700,6 +3700,9 @@ window.SITE = {
        ]
       }
      ],
+     "video": "",
+     "youtube": "",
+     "timings": {},
      "faq": []
     },
     {
@@ -4619,6 +4622,9 @@ window.SITE = {
        ]
       }
      ],
+     "video": "",
+     "youtube": "",
+     "timings": {},
      "faq": []
     },
     {
@@ -4721,6 +4727,9 @@ window.SITE = {
        ]
       }
      ],
+     "video": "",
+     "youtube": "",
+     "timings": {},
      "faq": []
     },
     {
@@ -5145,6 +5154,9 @@ window.SITE = {
        ]
       }
      ],
+     "video": "",
+     "youtube": "",
+     "timings": {},
      "faq": []
     }
    ],

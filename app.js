@@ -368,17 +368,19 @@
     var l = s.lessons[idx];
     var prev = s.lessons[idx - 1], next = s.lessons[idx + 1];
 
-    var isNotes = !!(l.notes && l.notes.length);
+    var hasNotes = !!(l.notes && l.notes.length);
     var base = "https://www.youtube.com/embed/" + esc(l.youtube) + "?rel=0&modestbranding=1";
     var startAt = Math.max(0, Math.round(startSec || 0));
     var ytId = l.youtube && !/^https?:\/\/[^\s]+\.(mp4|webm|m4v|mov)$/i.test(l.youtube) ? l.youtube : "";
     var videoSrc = ytId ? "" : (l.video || "");
-    var player = isNotes ? notesBlock(l) : videoSrc
+    var hasVideo = !!(ytId || videoSrc);
+    var player = videoSrc
       ? '<div class="player"><video id="mpVideo" controls playsinline preload="metadata" src="' + esc(videoSrc) + '"></video></div>'
       : ytId
       ? '<div class="player"><iframe id="ytPlayer" data-base="' + base + '" src="' + base + (startAt ? "&start=" + startAt : "") +
         '" title="' + esc(l.title) +
         '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>'
+      : hasNotes ? ""
       : '<div class="player"><div class="ph"><span class="ph-chip">' + esc(l.duration) + '</span>' +
         '<div class="ph-inner"><div class="ph-play">' + I.play + "</div>" +
         '<div class="ph-title">' + esc(l.title) + "</div>" +
@@ -403,7 +405,7 @@
       "</div>";
 
     /* الترتيب بالتوقيت نفسه مش برقم السؤال (ترتيب الملزمة فيه ١٨ قبل ٨) */
-    var tKeys = isNotes ? [] : Object.keys(l.timings || {}).sort(function (a, b) { return l.timings[a] - l.timings[b]; });
+    var tKeys = hasVideo ? Object.keys(l.timings || {}).sort(function (a, b) { return l.timings[a] - l.timings[b]; }) : [];
     var index = tKeys.length
       ? '<div class="q-index"><h4>الأسئلة في الفيديو</h4>' +
         '<div class="qi-grid">' + tKeys.map(function (k) {
@@ -421,10 +423,11 @@
       '<div class="crumbs"><a href="#/">الرئيسية</a><span class="sep">/</span>' +
       '<a href="#/s/' + s.id + '">' + esc(s.name) + '</a><span class="sep">/</span><span>' + esc(l.title) + "</span></div>" +
       '<div class="lesson-grid">' +
-      "<div>" + player + index + share +
+      "<div>" + player + index +
       '<h1 class="lesson-title">' + esc(l.title) + "</h1>" +
       '<p class="lesson-sub">' + esc(l.range) + " · " + esc(l.duration) + (l.questions ? " · " + ar(l.questions) + " سؤال" : "") + "</p>" +
-      nav + qaBlock(l) + "</div>" +
+      share + nav +
+      (hasNotes ? notesBlock(l) : "") + qaBlock(l) + "</div>" +
       '<aside class="card side-card"><h4>دروس ' + esc(s.name) + "</h4>" +
       '<div class="side-list">' + side + "</div>" +
       '<a class="btn ghost sm" style="width:100%;margin-top:14px" href="#/s/' + s.id + '">كل دروس المادة</a>' +
@@ -869,11 +872,18 @@
     var qiButtons = document.querySelectorAll(".qi");
     Array.prototype.forEach.call(qiButtons, function (b) {
       b.addEventListener("click", function () {
-        var f = document.getElementById("ytPlayer");
-        if (!f) return;
         var sec = +b.getAttribute("data-sec") || 0;
-        f.src = f.getAttribute("data-base") + "&start=" + sec + "&autoplay=1";
-        f.scrollIntoView({ block: "center", behavior: "smooth" });
+        var f = document.getElementById("ytPlayer");
+        if (f) {
+          f.src = f.getAttribute("data-base") + "&start=" + sec + "&autoplay=1";
+          f.scrollIntoView({ block: "center", behavior: "smooth" });
+          return;
+        }
+        var v = document.getElementById("mpVideo");
+        if (v) {
+          try { v.currentTime = sec; v.play(); } catch (e) {}
+          v.scrollIntoView({ block: "center", behavior: "smooth" });
+        }
       });
     });
 
