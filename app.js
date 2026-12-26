@@ -321,6 +321,38 @@
       "</div>";
   }
 
+  /* ---------- شرح مكتوب (ملزمة) ---------- */
+  function notesBlock(l) {
+    return '<div class="notes">' + (l.notes || []).map(function (b) {
+      if (typeof b === "string") return '<p class="n-p">' + esc(b) + "</p>";
+      var out = "";
+      if (b.h) out += '<h3 class="n-h">' + esc(b.h) + "</h3>";
+      if (b.p) out += '<p class="n-p">' + esc(b.p) + "</p>";
+      if (b.items && b.items.length) {
+        out += '<div class="n-items">' + b.items.map(function (it) {
+          return '<div class="n-item">' +
+            '<div class="n-q"><span class="n-n">' + esc(it.n || "") + "</span>" + esc(it.q) + "</div>" +
+            (it.a ? '<div class="n-a"><b>' + esc(it.a) + "</b></div>" : "") +
+            (it.why ? '<div class="n-why">' + esc(it.why) + "</div>" : "") +
+            "</div>";
+        }).join("") + "</div>";
+      }
+      if (b.steps && b.steps.length) {
+        out += '<ol class="n-steps">' + b.steps.map(function (st) {
+          return "<li>" + esc(st) + "</li>";
+        }).join("") + "</ol>";
+      }
+      if (b.table && b.table.length) {
+        out += '<div class="n-table-wrap"><table class="n-table"><thead><tr>' +
+          (b.head || []).map(function (h) { return "<th>" + esc(h) + "</th>"; }).join("") +
+          "</tr></thead><tbody>" + b.table.map(function (row) {
+            return "<tr>" + row.map(function (c) { return "<td>" + esc(c) + "</td>"; }).join("") + "</tr>";
+          }).join("") + "</tbody></table></div>";
+      }
+      return out;
+    }).join("") + "</div>";
+  }
+
   function lessonView(sid, lid, startSec) {
     var s = subjectById(sid);
     if (!s) return notFound();
@@ -330,11 +362,12 @@
     var l = s.lessons[idx];
     var prev = s.lessons[idx - 1], next = s.lessons[idx + 1];
 
+    var isNotes = !!(l.notes && l.notes.length);
     var base = "https://www.youtube.com/embed/" + esc(l.youtube) + "?rel=0&modestbranding=1";
     var startAt = Math.max(0, Math.round(startSec || 0));
     var ytId = l.youtube && !/^https?:\/\/[^\s]+\.(mp4|webm|m4v|mov)$/i.test(l.youtube) ? l.youtube : "";
     var videoSrc = ytId ? "" : (l.video || "");
-    var player = videoSrc
+    var player = isNotes ? notesBlock(l) : videoSrc
       ? '<div class="player"><video id="mpVideo" controls playsinline preload="metadata" src="' + esc(videoSrc) + '"></video></div>'
       : ytId
       ? '<div class="player"><iframe id="ytPlayer" data-base="' + base + '" src="' + base + (startAt ? "&start=" + startAt : "") +
@@ -364,7 +397,7 @@
       "</div>";
 
     /* الترتيب بالتوقيت نفسه مش برقم السؤال (ترتيب الملزمة فيه ١٨ قبل ٨) */
-    var tKeys = Object.keys(l.timings || {}).sort(function (a, b) { return l.timings[a] - l.timings[b]; });
+    var tKeys = isNotes ? [] : Object.keys(l.timings || {}).sort(function (a, b) { return l.timings[a] - l.timings[b]; });
     var index = tKeys.length
       ? '<div class="q-index"><h4>الأسئلة في الفيديو</h4>' +
         '<div class="qi-grid">' + tKeys.map(function (k) {

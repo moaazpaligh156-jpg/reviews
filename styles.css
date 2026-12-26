@@ -568,3 +568,20 @@ main{min-height:60vh;padding-bottom:56px}
 .exam-notice .en-list { margin: 0; padding-inline-start: 20px; display: grid; gap: 4px; font-size: 14.5px; color: var(--ink); }
 .exam-notice .en-list li { line-height: 1.75; }
 @media (max-width: 620px) { .exam-notice { padding: 12px 14px; } .exam-notice .en-list { font-size: 14px; } }
+
+/* ---------- شرح مكتوب (ملزمة) ---------- */
+.notes{background:var(--card,#121a16);border:1px solid var(--line,#22312a);border-radius:18px;padding:20px 18px;margin-bottom:16px}
+.n-h{font-size:17px;margin:22px 0 10px;color:var(--accent,#7ee0b0);border-right:3px solid var(--accent,#7ee0b0);padding-right:10px}
+.n-h:first-child{margin-top:0}
+.n-p{font-size:15px;line-height:2;margin:0 0 12px;color:var(--txt,#dbe7e1)}
+.n-items{display:flex;flex-direction:column;gap:10px;margin:6px 0 16px}
+.n-item{border:1px solid var(--line,#22312a);border-radius:12px;padding:12px 14px;background:rgba(255,255,255,.02)}
+.n-q{font-size:15px;line-height:1.9;color:var(--txt,#eef6f1)}
+.n-n{display:inline-block;min-width:26px;color:var(--accent,#7ee0b0);font-weight:700}
+.n-a{margin-top:8px;font-size:14px;color:var(--accent,#7ee0b0)}
+.n-why{margin-top:6px;font-size:14px;line-height:1.9;color:var(--muted,#9fb3aa)}
+.n-steps{margin:8px 18px 16px 0;padding:0;font-size:15px;line-height:2;color:var(--txt,#dbe7e1)}
+.n-table-wrap{overflow-x:auto;margin:8px 0 16px}
+.n-table{width:100%;border-collapse:collapse;font-size:14px}
+.n-table th,.n-table td{border:1px solid var(--line,#22312a);padding:8px 10px;text-align:right;line-height:1.8}
+.n-table th{background:rgba(126,224,176,.08);color:var(--accent,#7ee0b0)}
