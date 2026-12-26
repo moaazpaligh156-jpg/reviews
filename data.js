@@ -3345,7 +3345,7 @@ window.SITE = {
      "id": "pf2",
      "title": "صح وغلط — ٥٧ عبارة بالإجابة والسبب",
      "range": "صح وغلط ١ – ٥٧",
-     "duration": "14:30",
+     "duration": "14:27",
      "questions": 0,
      "notes": [
       {
@@ -3767,7 +3767,7 @@ window.SITE = {
      "id": "pf3",
      "title": "اختياري — ٦٧ سؤال بالإجابة والشرح",
      "range": "اختياري ١ – ٦٧",
-     "duration": "52:04",
+     "duration": "51:35",
      "questions": 0,
      "notes": [
       {
@@ -4757,7 +4757,7 @@ window.SITE = {
      "id": "pf4",
      "title": "المسائل — المضاعف والمعجل بالحل خطوة بخطوة",
      "range": "تطبيقات عملية — مسائل ١ – ٣",
-     "duration": "5:34",
+     "duration": "5:27",
      "questions": 0,
      "notes": [
       {
