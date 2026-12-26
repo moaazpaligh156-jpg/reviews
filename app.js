@@ -175,7 +175,7 @@
       "</div>" +
       '<p class="sc-desc">' + esc(s.desc) + "</p>" +
       '<div class="sc-cta"><span>افتح المادة</span>' + I.left + "</div>" +
-      '<div class="sc-foot"><span class="badge">' + ar(s.lessons.length) + " فيديو</span>" +
+      '<div class="sc-foot"><span class="badge">' + ar(s.lessons.length) + " درس</span>" +
       (q ? '<span class="badge">' + ar(q) + " سؤال</span>" : "") + "</div>" +
       "</a>";
   }
@@ -225,7 +225,7 @@
 
       '<div class="stats">' +
       '<div class="stat"><span class="k">' + ar(t.subjects) + '</span><span class="l">مادة</span></div>' +
-      '<div class="stat"><span class="k">' + ar(t.lessons) + '</span><span class="l">درس بالفيديو</span></div>' +
+      '<div class="stat"><span class="k">' + ar(t.lessons) + '</span><span class="l">درس</span></div>' +
       '<div class="stat"><span class="k">' + ar(t.questions) + '</span><span class="l">سؤال</span></div>' +
       '<div class="stat"><span class="k" id="visitsNum">' + ar(visitors) + '</span><span class="l">زائر للمنصة</span></div>' +
       '<div class="stat"><span class="k" id="studentsNum">—</span><span class="l">عدد الطلاب المسجلين</span></div>' +
@@ -291,7 +291,7 @@
         : "") +
 
       '<div class="section">' +
-      '<div class="section-head"><h2>الدروس</h2><span class="sub">' + ar(s.lessons.length) + " فيديو</span></div>" +
+      '<div class="section-head"><h2>الدروس</h2><span class="sub">' + ar(s.lessons.length) + " درس</span></div>" +
       '<label class="search-field" style="max-width:420px">' + I.search +
       '<input id="lessonFilter" type="search" placeholder="دوّر على درس في المادة…" autocomplete="off" /></label>' +
       '<div class="lesson-list" id="lessonList">' + lessons + "</div>" +
@@ -299,7 +299,7 @@
 
       (solvedLessons.length
         ? '<div class="section">' +
-          '<div class="section-head"><h2>مسائل محلولة</h2><span class="sub">' + ar(solvedLessons.length) + " فيديو</span></div>" +
+          '<div class="section-head"><h2>مسائل محلولة</h2><span class="sub">' + ar(solvedLessons.length) + " درس</span></div>" +
           '<div class="lesson-list">' + solvedLessons.map(function (l, i) {
             return '<a class="lesson-row" href="#/s/' + s.id + "/l/" + l.id + '">' +
               '<span class="lesson-num">' + ar(i + 1) + "</span>" +
