@@ -332,6 +332,12 @@
         out += '<div class="n-items">' + b.items.map(function (it) {
           return '<div class="n-item">' +
             '<div class="n-q"><span class="n-n">' + esc(it.n || "") + "</span>" + esc(it.q) + "</div>" +
+            (it.opts && it.opts.length ? '<div class="n-opts">' + it.opts.map(function (o, i) {
+              var ok = it.ai === i + 1;
+              return '<div class="n-opt' + (ok ? " n-opt-c" : "") + '">' +
+                '<span class="n-opt-k">' + (ok ? "\u2714" : esc("\u0623\u0628\u062c\u062f"[i] || "")) + "</span>" +
+                '<span class="n-opt-t">' + esc(o) + "</span></div>";
+            }).join("") + "</div>" : "") +
             (it.a ? '<div class="n-a"><b>' + esc(it.a) + "</b></div>" : "") +
             (it.why ? '<div class="n-why">' + esc(it.why) + "</div>" : "") +
             "</div>";
