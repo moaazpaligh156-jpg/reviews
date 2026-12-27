@@ -170,12 +170,12 @@
       '<div class="sc-top">' +
       '<span class="sc-icon">' + esc(s.letter || s.name.charAt(0)) + "</span>" +
       "<div><h3>" + esc(s.name) + "</h3>" +
-      '<div class="sc-meta">' + (s.lessons.length === 1 ? "درس واحد" : ar(s.lessons.length) + " دروس") +
-      (s.exams.length ? " · " + ar(s.exams.length) + " امتحان" : "") + "</div></div>" +
+      '<div class="sc-meta">' + (s.examDone ? "الامتحان خلص" : (s.lessons.length === 1 ? "درس واحد" : ar(s.lessons.length) + " دروس") +
+      (s.exams.length ? " · " + ar(s.exams.length) + " امتحان" : "")) + "</div></div>" +
       "</div>" +
       '<p class="sc-desc">' + esc(s.desc) + "</p>" +
       '<div class="sc-cta"><span>افتح المادة</span>' + I.left + "</div>" +
-      '<div class="sc-foot"><span class="badge">' + ar(s.lessons.length) + " درس</span>" +
+      '<div class="sc-foot">' + (s.examDone ? '<span class="badge">الامتحان خلص</span>' : '<span class="badge">' + ar(s.lessons.length) + " درس</span>") +
       (q ? '<span class="badge">' + ar(q) + " سؤال</span>" : "") + "</div>" +
       "</a>";
   }
