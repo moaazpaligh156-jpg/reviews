@@ -592,3 +592,9 @@ main{min-height:60vh;padding-bottom:56px}
 .n-opt-t{flex:1}
 .n-opt-c{color:#e9f3ee;background:rgba(46,196,155,.12);border-color:rgba(46,196,155,.42)}
 .n-opt-c .n-opt-k{color:#2ec49b}
+
+/* مادة مقفولة / الامتحان خلص */
+.exam-done { color: #ff4d4f !important; font-weight: 800; }
+.subject-card.locked { cursor: default; }
+.subject-card.locked:hover { transform: none; border-color: var(--line); }
+.subject-card.locked .sc-cta.ghost { color: var(--muted); border-color: var(--line); }
