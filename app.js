@@ -208,7 +208,7 @@
     }
     return '<a class="last-card" href="' + esc(last.href) + '">' +
       '<span class="lc-ico">' + I.play + "</span>" +
-      '<span class="lc-body"><span class="lc-l">كمّل من حيث ما وقفت</span>' +
+      '<span class="lc-body"><span class="lc-l">كمّل من مكان م وقفت آخر مرة</span>' +
       '<span class="lc-t">' + esc(last.title) + '</span>' +
       '<span class="lc-s">' + esc(last.subjectName || sub.name) + "</span></span>" +
       '<span class="lc-go">' + I.left + "</span></a>";
