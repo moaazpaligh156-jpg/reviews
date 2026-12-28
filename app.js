@@ -1025,7 +1025,9 @@
     if (!window.__viewKey || String(e.origin).indexOf("youtube") < 0) return;
     var d = e.data;
     if (typeof d === "string") { try { d = JSON.parse(d); } catch (x) { return; } }
-    if (d && d.event === "onStateChange" && d.info === 1) countView(window.__viewKey);
+    if (!d) return;
+    if (d.event === "onStateChange" && d.info === 1) { countView(window.__viewKey); return; }
+    if (d.event === "infoDelivery" && d.info && d.info.playerState === 1 && (d.info.currentTime || 0) > 0.5) countView(window.__viewKey);
   });
 
   window.addEventListener("hashchange", render);
