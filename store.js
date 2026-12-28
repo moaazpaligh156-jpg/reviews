@@ -219,21 +219,29 @@
     views: function () {
       var d = remote();
       if (!d) return Promise.resolve({});
-      return d.collection("videoViews").get().then(function (qs) {
-        var o = {};
-        qs.forEach(function (doc) { o[doc.id] = (doc.data().count || 0); });
-        return o;
-      }).catch(function () { return null; });
+      return d.collection("attempts").where("examKey", ">=", "view|").where("examKey", "<", "view}")
+        .get().then(function (qs) {
+          var o = {};
+          qs.forEach(function (doc) {
+            var k = (doc.data().examKey || "").replace("view|", "");
+            if (k) o[k] = (o[k] || 0) + 1;
+          });
+          return o;
+        }).catch(function () { return null; });
     },
 
     bumpView: function (key) {
       var d = remote();
       if (!d || !key) return;
       try {
-        d.collection("videoViews").doc(key).set({
-          count: window.firebase.firestore.FieldValue.increment(1),
-          key: key
-        }, { merge: true }).catch(function () {});
+        d.collection("attempts").add({
+          name: "view",
+          examKey: "view|" + key,
+          score: 0,
+          total: 0,
+          pct: 0,
+          at: window.firebase.firestore.FieldValue.serverTimestamp()
+        }).catch(function () {});
       } catch (e) {}
     },
 
