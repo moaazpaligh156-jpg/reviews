@@ -216,6 +216,27 @@
         .catch(function () { return 0; });
     },
 
+    views: function () {
+      var d = remote();
+      if (!d) return Promise.resolve({});
+      return d.collection("videoViews").get().then(function (qs) {
+        var o = {};
+        qs.forEach(function (doc) { o[doc.id] = (doc.data().count || 0); });
+        return o;
+      }).catch(function () { return {}; });
+    },
+
+    bumpView: function (key) {
+      var d = remote();
+      if (!d || !key) return;
+      try {
+        d.collection("videoViews").doc(key).set({
+          count: window.firebase.firestore.FieldValue.increment(1),
+          key: key
+        }, { merge: true }).catch(function () {});
+      } catch (e) {}
+    },
+
     visits: function () { return state.visits || 0; }
   };
 

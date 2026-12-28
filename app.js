@@ -156,6 +156,37 @@
     return (s.lessons || []).some(function (l) { return l.id === id; });
   }
 
+  /* ---------- عدّاد مشاهدات الفيديو ---------- */
+  var VIEWS = null;
+  var COUNTED = {};
+  function viewKey(sid, lid) { return sid + "__" + lid; }
+  function loadViews(cb) {
+    if (VIEWS) { if (cb) cb(); return; }
+    window.Store.views().then(function (m) { VIEWS = m || {}; if (cb) cb(); });
+  }
+  function subjectViews(s) {
+    var t = 0;
+    (s.lessons || []).forEach(function (l) { t += (VIEWS && VIEWS[viewKey(s.id, l.id)]) || 0; });
+    return t;
+  }
+  function paintViews() {
+    if (!VIEWS) return;
+    var el = document.getElementById("viewNum");
+    if (el && window.__viewKey) el.textContent = ar(VIEWS[window.__viewKey] || 0);
+    Array.prototype.forEach.call(document.querySelectorAll(".views-badge"), function (b) {
+      var s = subjectById(b.getAttribute("data-sub"));
+      if (s) b.textContent = "مشاهدات: " + ar(subjectViews(s));
+    });
+  }
+  function countView(key) {
+    if (!key || COUNTED[key]) return;
+    COUNTED[key] = 1;
+    window.Store.bumpView(key);
+    VIEWS = VIEWS || {};
+    VIEWS[key] = (VIEWS[key] || 0) + 1;
+    paintViews();
+  }
+
   function subjectCard(s) {
     var q = 0;
     s.exams.forEach(function (e) { q += e.questions.length; });
@@ -193,7 +224,8 @@
       '<p class="sc-desc">' + esc(s.desc) + "</p>" +
       '<div class="sc-cta"><span>افتح المادة</span>' + I.left + "</div>" +
       '<div class="sc-foot">' + (s.examDone ? '' : '<span class="badge">' + ar(s.lessons.length) + " درس</span>") +
-      (q ? '<span class="badge">' + ar(q) + " سؤال</span>" : "") + "</div>" +
+      (q ? '<span class="badge">' + ar(q) + " سؤال</span>" : "") +
+      (s.lessons.length ? '<span class="badge views-badge" data-sub="' + s.id + '">مشاهدات: —</span>' : "") + "</div>" +
       "</a>";
   }
 
@@ -400,8 +432,9 @@
     var l = s.lessons[idx];
     var prev = s.lessons[idx - 1], next = s.lessons[idx + 1];
 
+    window.__viewKey = viewKey(s.id, l.id);
     var hasNotes = !!(l.notes && l.notes.length);
-    var base = "https://www.youtube.com/embed/" + esc(l.youtube) + "?rel=0&modestbranding=1";
+    var base = "https://www.youtube.com/embed/" + esc(l.youtube) + "?rel=0&modestbranding=1&enablejsapi=1";
     var startAt = Math.max(0, Math.round(startSec || 0));
     var ytId = l.youtube && !/^https?:\/\/[^\s]+\.(mp4|webm|m4v|mov)$/i.test(l.youtube) ? l.youtube : "";
     var videoSrc = ytId ? "" : (l.video || "");
@@ -455,7 +488,7 @@
       '<div class="crumbs"><a href="#/">الرئيسية</a><span class="sep">/</span>' +
       '<a href="#/s/' + s.id + '">' + esc(s.name) + '</a><span class="sep">/</span><span>' + esc(l.title) + "</span></div>" +
       '<div class="lesson-grid">' +
-      "<div>" + player + index +
+      "<div>" + player + (hasVideo ? '<div class="views-line">المشاهدات: <b id="viewNum">—</b></div>' : "") + index +
       '<h1 class="lesson-title">' + esc(l.title) + "</h1>" +
       '<p class="lesson-sub">' + esc(l.range) + " · " + esc(l.duration) + (l.questions ? " · " + ar(l.questions) + " سؤال" : "") + "</p>" +
       share + nav +
@@ -919,6 +952,22 @@
       });
     });
 
+    /* عدّاد المشاهدات: mp4 + يوتيوب */
+    var mpv = document.getElementById("mpVideo");
+    if (mpv) {
+      mpv.addEventListener("play", function () { countView(window.__viewKey); }, { once: true });
+    }
+    var ytf = document.getElementById("ytPlayer");
+    if (ytf) {
+      var ping = function () {
+        try { ytf.contentWindow.postMessage(JSON.stringify({ event: "listening", id: "mpv" }), "*"); } catch (e) {}
+      };
+      ytf.addEventListener("load", ping);
+      setTimeout(ping, 1200);
+      setTimeout(ping, 3000);
+    }
+    loadViews(paintViews);
+
     /* سجّل آخر حاجة اتفتحت */
     var p = parseHash();
     if (p[0] === "s" && p[1] && p[2] === "l" && p[3]) {
@@ -962,6 +1011,13 @@
     if (ev.target.closest && ev.target.closest("#userChip")) {
       openNameModal({});
     }
+  });
+
+  window.addEventListener("message", function (e) {
+    if (!window.__viewKey || String(e.origin).indexOf("youtube") < 0) return;
+    var d = e.data;
+    if (typeof d === "string") { try { d = JSON.parse(d); } catch (x) { return; } }
+    if (d && d.event === "onStateChange" && d.info === 1) countView(window.__viewKey);
   });
 
   window.addEventListener("hashchange", render);
