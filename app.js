@@ -160,9 +160,13 @@
   var VIEWS = null;
   var COUNTED = {};
   function viewKey(sid, lid) { return sid + "__" + lid; }
+  var VIEWS_OK = false;
   function loadViews(cb) {
     if (VIEWS) { if (cb) cb(); return; }
-    window.Store.views().then(function (m) { VIEWS = m || {}; if (cb) cb(); });
+    window.Store.views().then(function (m) {
+      if (m) { VIEWS = m; VIEWS_OK = true; } else { VIEWS = null; VIEWS_OK = false; }
+      if (cb) cb();
+    });
   }
   function subjectViews(s) {
     var t = 0;
@@ -170,7 +174,11 @@
     return t;
   }
   function paintViews() {
-    if (!VIEWS) return;
+    if (!VIEWS) {
+      Array.prototype.forEach.call(document.querySelectorAll(".views-line"), function (x) { x.style.display = "none"; });
+      Array.prototype.forEach.call(document.querySelectorAll(".views-badge"), function (x) { x.style.display = "none"; });
+      return;
+    }
     var el = document.getElementById("viewNum");
     if (el && window.__viewKey) el.textContent = ar(VIEWS[window.__viewKey] || 0);
     Array.prototype.forEach.call(document.querySelectorAll(".views-badge"), function (b) {
@@ -179,7 +187,7 @@
     });
   }
   function countView(key) {
-    if (!key || COUNTED[key]) return;
+    if (!key || COUNTED[key] || !VIEWS_OK) return;
     COUNTED[key] = 1;
     window.Store.bumpView(key);
     VIEWS = VIEWS || {};

@@ -223,7 +223,7 @@
         var o = {};
         qs.forEach(function (doc) { o[doc.id] = (doc.data().count || 0); });
         return o;
-      }).catch(function () { return {}; });
+      }).catch(function () { return null; });
     },
 
     bumpView: function (key) {
