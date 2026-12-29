@@ -1,0 +1,27 @@
+name: join-mcq2
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  join:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Join chunks
+        run: |
+          set -euo pipefail
+          ls -1 videos/*chunk* | sort -t. -k2,2n | tee /tmp/list.txt
+          : > videos/pf-mcq.mp4
+          while read -r f; do cat "$f" >> videos/pf-mcq.mp4; done < /tmp/list.txt
+          ls -l videos/pf-mcq.mp4
+          md5sum videos/pf-mcq.mp4
+          test "$(md5sum videos/pf-mcq.mp4 | cut -d' ' -f1)" = "e09ba72c16692a3b30424d3567068927"
+      - name: Commit
+        run: |
+          set -euo pipefail
+          git config user.name "moaazpaligh156-jpg"
+          git config user.email "moaazpaligh156@gmail.com"
+          git add videos/pf-mcq.mp4
+          git commit -m "فيديو الاختياري الجديد"
+          git push
