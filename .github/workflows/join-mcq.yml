@@ -1,0 +1,25 @@
+name: join-mcq
+on:
+  push:
+    paths:
+      - 'videos/pf-mcq.part00'
+      - 'videos/pf-mcq.part01'
+  workflow_dispatch:
+jobs:
+  join:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Join parts
+        run: cat videos/pf-mcq.part00 videos/pf-mcq.part01 > videos/pf-mcq.mp4
+      - name: Checksum
+        run: md5sum videos/pf-mcq.mp4 && ls -l videos/pf-mcq.mp4
+      - name: Commit
+        run: |
+          git config user.name "join-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add videos/pf-mcq.mp4
+          git commit -m "join pf-mcq.mp4 from parts"
+          git push
