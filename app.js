@@ -597,14 +597,14 @@
 
     /* خلص الامتحان قبل كده (بالاسم ده)؟ نعرض درجته وبس */
     var known = attemptsDone[key] || window.Store.cachedAttempt(key, name);
-    if (known) {
+    if (known && !e.retake) {
       examRun = { s: s, e: e, answers: {}, submitted: true };
       lastResult = known;
       return doneView(s, e, known);
     }
 
     /* نتأكد من السيرفر الأول (مش من المتصفح بس) */
-    if (name && !checkedAttempts[key]) {
+    if (name && !checkedAttempts[key] && !e.retake) {
       checkedAttempts[key] = true;
       setTimeout(function () {
         window.Store.fetchAttempt(key, name).then(function (row) {
@@ -702,6 +702,7 @@
         renderResult();
       }).catch(function (err) {
         /* السيرفر رفض = الامتحان متسجل قبل كده بالاسم ده */
+        if (e.retake) { renderResult(); return; }
         window.Store.fetchAttempt(key, window.Store.name).then(function (row) {
           if (row) attemptsDone[key] = row;
           render();
@@ -772,8 +773,11 @@
       '<div class="result-actions">' +
       '<a class="btn ghost" href="#/s/' + s.id + '">رجّع للمادة</a>' +
       (hasLesson(s, e.lessonId) ? '<a class="btn" href="#/s/' + s.id + '/l/' + e.lessonId + '">راجع الدرس</a>' : "") +
+      (e.retake ? '<button class="btn" id="retakeExam" type="button">حلّه تاني</button>' : "") +
       "</div>" +
-      '<p class="result-note">الامتحان بيتعمل مرة واحدة بس لكل اسم.</p></div>' + review +
+      (e.retake
+        ? '<p class="result-note">الامتحان ده تقدر تحله كذا مرة — الترتيب بيتغير كل مرة ودرجتك الأخيرة هي اللي بتتحفظ.</p>'
+        : '<p class="result-note">الامتحان بيتعمل مرة واحدة بس لكل اسم.</p>') + "</div>" + review +
       "</div></div>";
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -1004,6 +1008,14 @@
     var retry = document.getElementById("retryExam");
     if (retry) {
       retry.addEventListener("click", function () {
+        render();
+      });
+    }
+    var retake = document.getElementById("retakeExam");
+    if (retake) {
+      retake.addEventListener("click", function () {
+        if (examRun) attemptsDone[examKeyOf(examRun.s.id, examRun.e.id)] = null;
+        lastResult = null;
         render();
       });
     }
