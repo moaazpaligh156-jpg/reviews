@@ -5766,7 +5766,8 @@ window.SITE = {
      ]
     }
    ],
-   "examDone": true
+   "examDone": true,
+   "locked": true
   },
   {
    "id": "auditing",
